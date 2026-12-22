@@ -28,7 +28,8 @@ It wins on every held-out deck and family. Without the 3 own-turn features it st
 - [x] Uneven styles in the new deck: 0.858 needs an even mix. It falls to 0.68 when one style is 60% of the games, and to
   0.65 with 3 styles. State this in the paper. Tables: `deliverable/log_v2_analysis/out/uneven_styles_summary.md`
 - [x] Fix for uneven styles, without labels: 0.79 when one style is 60% of the games and 0.77 with 3 styles, but the even mix
-  falls to 0.80. A careful version keeps the even mix (0.855) and gains less (0.76 and 0.71).
+  falls to 0.80, and there is no gain when one style is 40%. A careful version keeps the even mix (0.855) and gains less (0.76 and 0.71).
+  The games must be grouped by player, and the fix was developed on these same 9 decks.
   Tables: `deliverable/log_v2_analysis/out/fix_uneven_styles_summary.md`
 
 ### To do

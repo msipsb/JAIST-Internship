@@ -4,16 +4,25 @@ Made by `fix_uneven_styles.py`. 10 seeds, 9 decks, LDA, held-out deck families. 
 
 ## Main findings (N=10, new features, unless noted)
 
-- **The drop can be repaired in large part, but not for free.** The fix with the best average on the training families
+- **A strong drop can be repaired in large part, but not for free.** The fix with the best average on the training families
   (`chosen`) lifts the average of the 9 conditions from 0.64 to 0.76. One style at 60% / 80%: 0.68 / 0.56 becomes 0.79 / 0.77.
-  With 3 / 2 / 1 styles: 0.65 / 0.49 / 0.20 becomes 0.77 / 0.73 / 0.56.
+  With 3 / 2 / 1 styles: 0.65 / 0.49 / 0.20 becomes 0.77 / 0.73 / 0.56. This wins back 55% to 71% of the loss.
+- **A small drop is not repaired by `chosen`.** With one style at 40% it gains nothing (0.800 to 0.798, better on 4 of 9 decks), and with
+  4 styles only a little (0.77 to 0.79). The careful version below is better in both cases (0.83 and 0.80).
 - **The price is paid on the even mix.** `chosen` falls from 0.857 to 0.803 there, on all 9 decks (up to -0.19 on one deck).
   The loss is 0.027 at N=25 and 0.042 at N=50.
-- **A careful version keeps the even mix.** `chosen, even mix kept` loses 0.002 / 0.011 / 0.001 on the even mix at N=10 / 25 / 50,
-  and still helps with uneven mixes on 9 of 9 decks (8 of 9 with one style). The gain is smaller: 0.76 at 60%, 0.68 at 80%,
-  0.71 with 3 styles, 0.57 with 2 styles.
-- **More games help only after the fix.** Without it, one style at 60% stays near 0.7 (0.68 / 0.71 / 0.72 at N=10 / 25 / 50).
-  With `chosen` it is 0.79 / 0.90 / 0.90.
+- **A careful version keeps the even mix.** `chosen, even mix kept` loses 0.002 / 0.011 / 0.001 on the even mix at N=10 / 25 / 50.
+  At N=10 it still helps with uneven mixes on 9 of 9 decks (8 of 9 with one style). The gain is smaller than that of `chosen` when the
+  mix is very uneven: 0.76 at 60%, 0.68 at 80%, 0.71 with 3 styles, 0.57 with 2 styles.
+- **At N=25 the careful version helps much less.** It is better on 6 of 9 decks when one style is common, and on only 2 or 3 of 9 when
+  styles are missing (4 / 3 / 2 / 1 styles: 0.833 / 0.710 / 0.511 / 0.218, against 0.838 / 0.694 / 0.494 / 0.203 with no fix).
+  At N=50 it helps on 8 or 9 of 9 decks again.
+- **Not scaling at all is the other choice.** The LDA without per-deck scaling gets 0.66 for any mix (`uneven_styles_summary.md`).
+  `chosen` is better than that except with 1 style (0.56). The careful version is about equal to it at 80% (0.68) and worse with
+  2 or 1 styles (0.57 and 0.28).
+- **When the mix is very uneven, more games help only after the fix.** With no fix, one style at 60% stays near 0.7 (0.68 / 0.71 / 0.72 at
+  N=10 / 25 / 50), and the same holds at 80% and with 3 or fewer styles. With `chosen`, 60% gives 0.79 / 0.90 / 0.90. When the mix is
+  only a little uneven, more games help with no fix too (40%: 0.80 / 0.87 / 0.90, 4 styles: 0.77 / 0.84 / 0.87).
 - **`shift` alone looks best of all** (average 0.78, even mix 0.836). It was not picked for the aggro family at N=10 and N=50,
   so naming it as "our method" would be a choice made after seeing the test results. The two `chosen` rows are the fair ones.
 - **One style only stays weak** (0.56, and 0.23 for the midrange family). One group of players has nothing to be compared with.
@@ -21,8 +30,10 @@ Made by `fix_uneven_styles.py`. 10 seeds, 9 decks, LDA, held-out deck families. 
 
 ## What the paper can say
 
-- Without labels, most of the loss from an uneven mix can be won back if the N games of each player are known. There is a
-  trade-off: a fix that is strong for uneven mixes costs some accuracy when the mix is even.
+- Without labels, more than half of the loss from a very uneven mix (one style at 60% or more, or 3 or fewer styles) can be won back if
+  the N games of each player are known. There is a trade-off: this fix costs some accuracy when the mix is even, and it does not help
+  when the mix is only a little uneven.
+- With only one style in the new deck, not scaling is still better (0.66 against 0.56).
 - Do not call the fix new. Correcting for a new class mix with EM is Saerens et al. (Neural Computation, 2002), and a class mix that changes
   together with a shift of the features is Zhang et al. (ICML, 2013). Mixing old and new averages is also known from
   test-time normalization. Read these papers before citing them; only their titles and records were checked here.
@@ -35,6 +46,9 @@ Made by `fix_uneven_styles.py`. 10 seeds, 9 decks, LDA, held-out deck families. 
   no better than `blend`.
 - Only 3 other families are left for choosing, so the chosen setting changes from family to family (last table).
 - N=1 is not covered. `reweight` and `shift` need games grouped by player.
+- At N=50 with one style at 80%, each rare style has only 45 games, so the fix sees no player of those styles, but they still count in
+  the score. This may be why `chosen` is lower there at N=50 (0.80) than at N=25 (0.88). Some random mixes have the same
+  problem, at every N.
 - AI agents only, 900 games per new deck, exactly N games per player.
 
 ## Checks

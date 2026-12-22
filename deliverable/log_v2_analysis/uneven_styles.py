@@ -222,7 +222,8 @@ NOTES = """
 - "All games" for the old features is 0.760 here and 0.761 in `cog_summary.md`: here each style counts equally, there each
   fingerprint does (a few cells have fewer than 900 games). The scores themselves are the same.
 - SD is over seeds (sampling only). Decks differ more, see the table by deck.
-- Fixes are tested in `fix_uneven_styles.py`. They win back most of the loss, at some cost on the even mix.
+- Fixes are tested in `fix_uneven_styles.py`. They win back more than half of the loss when the mix is very uneven, at some cost
+  on the even mix.
 """
 
 
