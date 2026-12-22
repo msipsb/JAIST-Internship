@@ -21,7 +21,8 @@ It wins on every held-out deck and family. Without the 3 own-turn features it st
 - [x] Renamed 3 raw features to `raw_own_turn_*`, because they count only the player's own turns, and tested without them
 - [x] The ARI plots now draw chance at 0
 - [x] Step 4: new deck with style labels hidden and the number of styles unknown. With 10 games per player the method finds
-  the right number of styles in 88% of runs, and with 25 games in 97%. ARI with all 5 styles is 0.79 and 0.95
+  the right number of styles in 88% of runs, and with 25 games in 97%. ARI with all 5 styles is 0.79 and 0.95.
+  This needs many players: with 18 per style and 10 games each it is right in 60% of runs, and the trained LDA groups better
 
 ### To do
 

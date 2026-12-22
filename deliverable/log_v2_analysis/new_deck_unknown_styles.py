@@ -340,12 +340,22 @@ NOTES = """
 
 - **It works without labels.** The chosen method finds the right number of styles in 88% of runs at N=10 and 97% at
   N=25. With all 5 styles present, the groups match the true styles with ARI 0.79 at N=10, 0.95 at N=25, 0.98 at N=50.
-- **It does not need training decks.** For 3 of the 4 families the chosen pair is `noise + gap`, which uses only the new
-  deck's own unlabeled games. Used on every deck it does as well (ARI 0.82 / 0.97 / 1.00 at N=10 / 25 / 50).
-- **It beats the usual classifier here.** With all 5 styles present, the LDA trained on the other decks gets ARI
-  0.71 / 0.87 / 0.94 at N=10 / 25 / 50, and is lower on all 9 decks. At N=100 the two are about equal. When some styles are missing the
-  classifier gets worse (ARI 0.48 averaged over K* at N=10), because it always looks for all 5.
-- **The noise step is what helps.** Plain clustering of the same games gets ARI 0.50 at N=10.
+- **The grouping itself needs no training decks.** For 3 of the 4 families the chosen pair is `noise + gap`, which groups
+  the players with only the new deck's own unlabeled games. Used on every deck it does as well (ARI 0.82 / 0.97 / 1.00 at
+  N=10 / 25 / 50). But style labels were still used once: to pick `noise + gap` over the other pairs, on the other families.
+- **It beats the usual classifier when there are many players.** With all 5 styles present and all games used (90 / 36 /
+  18 players per style at N=10 / 25 / 50), the LDA trained on the other decks gets ARI 0.71 / 0.87 / 0.94, and is lower
+  on all 9 decks. At N=100 the two are about equal.
+- **It loses to the classifier when players and games are both few.** With 18 players per style and N=10, it gets ARI 0.66
+  and the classifier 0.72. The classifier is ahead in all 10 seeds and on 7 of 9 decks. With uneven groups the two are
+  about equal at N=50 (0.87 and 0.88).
+- **The classifier gets worse when some styles are missing** (ARI 0.48 averaged over K* at N=10). There are two causes. The
+  deck z-score then comes from only the styles that are present, which shifts every feature. The classifier also still
+  gives out the names of missing styles. In a side check (3 seeds, not in the saved runs) with K*=2 and N=10, ARI rises
+  from 0.47 to 0.63 with z-scores from all 5 styles, and to 0.76 if it is also told which styles are present.
+- **The noise step is what helps.** Plain clustering of the same games gets ARI 0.50 at N=10. The step is not new: it is
+  close to within-class covariance normalization (WCCN) in speaker recognition (Hatch, Kajarekar and Stolcke,
+  Interspeech 2006).
 - **The old features are weaker.** ARI at N=10 with all 5 styles: raw 0.60, choice 0.61, both 0.78 (5 seeds). Win and length alone: 0.07.
   Without the 3 own-turn features: 0.76.
 - **A style missing from the training decks is still found.** With `transfer + noise_bic`, ARI drops by 0.01 to 0.06 at N=10.
@@ -355,12 +365,15 @@ NOTES = """
 - The N games of a fingerprint are assumed to come from one player. The noise step depends on this.
 - Every "player" of a style is the same AI agent. Real people with the same style still differ from each other, so on
   human data this method could split one style into many groups. This test says nothing about that.
-- It needs many players at once. With only 18 fingerprints per style it finds the right number in 60% of runs at N=10 and
+- It needs many players at once: 90 per style at N=10 in the main test. With only 18 fingerprints per style it finds the right number in 60% of runs at N=10 and
   92% at N=25. At N=100 there are only 9 per style, and the answer is sometimes "1 style", so N=100 is not better than N=50.
+  With 18 per style and N=10 the usual classifier groups the players better (ARI 0.72 against 0.66).
 - Uneven group sizes make it harder: 74% / 88% / 89% right at N=10 / 25 / 50.
 - RenoKazakusMage is the hardest deck (ARI 0.54 at N=10).
 - The groups have no names. Someone must still look at the features to say which group is "aggro".
 - The classifier labels each player alone, while the grouping methods see all players of the new deck together.
+  That is about half of the lead at N=10: KMeans with K=5 on the classifier's own axes already gets 0.75 (classifier 0.71,
+  chosen method 0.79).
 - `transfer` had one family less for training during the choosing step, so the choice leans a little toward methods without training.
 - SD is over seeds (sampling only). The 9 decks differ more than the seeds do, see the tables by deck.
 """
@@ -445,6 +458,10 @@ def summarize():
     g = d[(d.features == "raw+choice") & (d.method == "chosen") & (d.N <= 50) & d.condition.isin(["main", "few", "uneven"])]
     add("Fewer players and uneven groups, chosen method: right number of styles", g, "condition", "N", "hit", ["main", "few", "uneven"])
     add("Fewer players and uneven groups, chosen method: ARI (K* = 1 to 5)", g, "condition", "N", "ari", ["main", "few", "uneven"])
+
+    for cond in ("few", "uneven"):
+        g = d[(d.features == "raw+choice") & (d.condition == cond) & (d.K_true == 5)]
+        add(f"Condition `{cond}`, all 5 styles present (K* = 5): ARI", g, "method", "N", "ari", SHOW)
 
     u = d[(d.condition == "unseen") & (d.method == "transfer + noise_bic")]
     add("One style never seen in training (transfer + noise_bic, K* = 5): right number of styles", u, "hidden_style", "N", "hit")
