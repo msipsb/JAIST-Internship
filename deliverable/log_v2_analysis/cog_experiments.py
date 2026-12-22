@@ -199,13 +199,14 @@ NOTES = """
 - `deckz` on an unseen deck uses the test games of that deck (no labels), which here hold all 5 styles in equal number.
 - A fingerprint assumes its N games are known to come from one player.
 
-## Missing values: differs from `v2_cross_deck.py`
+## Missing values
 
-`v2_cross_deck.py` averages N games before filling missing values, so one missing game makes the whole averaged feature
-missing. At N=10 this blanks about 96% of the attack-target values and 50% of `ch_face_pref`. This script fills first,
-then averages. Changing only that step in `v2_cross_deck.py` (mean -> nanmean), leave-one-family-out accuracy at N=10:
+`v2_cross_deck.py` used to average N games before filling missing values, so one missing game made the whole averaged
+feature missing. At N=10 this blanked about 96% of the attack-target values and 50% of `ch_face_pref`. It was fixed on
+2026-12-22 (mean -> nanmean). This script fills first, then averages, so it never had the problem.
+Leave-one-family-out accuracy of `v2_cross_deck.py` at N=10:
 
-| features | current | ignoring missing games |
+| features | before | after |
 |---|---|---|
 | raw | 0.517 | 0.509 |
 | raw+deckz | 0.760 | 0.762 |

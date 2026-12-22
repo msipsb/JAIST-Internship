@@ -1,17 +1,42 @@
 # Chat summary: result check and paper plan (2026-12-22)
 
-> **Update, same day:** steps 1-3 are done, aiming for CoG 2027. Results: `deliverable/log_v2_analysis/out/cog_summary.md`.
-> They replace the "By deck" table below, which used one split and no per-deck normalization. With it, LDA reaches
-> ARI 0.96 on an unseen deck at N=50 (0.61 without). The same-deck LDA value of 0.821 was low only because it had too few training points;
-> the new value is 0.997.
+## Start here (handoff)
 
-## Short version
+**Goal:** a full paper for IEEE CoG 2027. Due March 1, 2027, 8 pages with references, double-blind.
 
-- The ARI of about 0.99 is real for both LDA and KMeans, but only when about 50-120 games of the same style are averaged together.
-- For a single game, ARI is low (LDA 0.25, KMeans 0.05).
-- On a deck the model has not seen, LDA is much weaker (0.62 at 50 games).
-- Suggested venue: IEEE CoG 2027, full paper due March 1, 2027. Not decided yet.
-- Steps 1-4 to strengthen the paper do not need the raw game logs.
+**Where the work is:** branch `claude/wonderful-ride-u9lxin`, pull request #1. It is not in `main` until that is merged.
+
+**Main claim to use:** agent style can be read on a deck the model has never seen. With 10 games averaged and an unseen
+deck family, `raw+choice+deckz` gets 0.858 ± 0.004 accuracy, against 0.761 ± 0.002 for the old method (chance 0.20).
+It wins on every held-out deck and family.
+
+### Done
+
+- [x] Step 1: 10 random splits, with the spread
+- [x] Step 2: simple baselines. Win + game length alone reach ARI 0.68 at N=120, so 0.99 alone is weak evidence
+- [x] Step 3: remove one feature group at a time. Attack target matters most, hero power adds nothing
+- [x] Fixed a missing-value bug in `v2_cross_deck.py`, then updated its results, figures, READMEs and notebook
+
+### To do
+
+- [ ] Step 4: new deck with style labels hidden and the number of styles unknown
+- [ ] Step 5 (optional, hard): human games
+- [ ] The `three_blocks` and `log_power` notebooks still draw "chance = 0.20" for ARI. ARI chance is about 0. Fix before using those figures
+- [ ] Check CoG fees and rules on the official site
+- [ ] Decide whether to make the repo private (it is public, and CoG is double-blind)
+- [ ] Write the paper
+
+### Which file has what
+
+| File | What |
+|---|---|
+| `deliverable/log_v2_analysis/out/cog_summary.md` | All tables from steps 1-3, and the limits |
+| `deliverable/log_v2_analysis/cog_experiments.py` | Makes them (10 seeds, about 3-4 minutes) |
+| `deliverable/README.md` | Full project description and main results |
+| `deliverable/log_v2_analysis/v2_cross_deck.py` | Earlier evaluation, one seed: 0.849 for the best set. Small difference from 0.858 because the method differs a little |
+
+`log_v2_analysis/` and `deliverable/log_v2_analysis/` hold the same files, except `cog_*` (only in `deliverable`) and two
+`_patch_*.py` helpers. Change both.
 
 ## 1. Result check
 
@@ -30,7 +55,10 @@
 | 50 | 0.998 | 0.939 |
 | 120 | 1.000 | 0.997 |
 
-### By deck (mean of 9 decks, one split only)
+### By deck (first check, one split only: REPLACED by `cog_summary.md`)
+
+Do not use these in the paper. With per-deck normalization, LDA reaches ARI 0.96 on an unseen deck at N=50. The same-deck
+LDA value of 0.821 was low only because it had too few training points; the new value is 0.997.
 
 | N | Same deck, LDA | Same deck, KMeans | Unseen deck, LDA | Unseen deck, KMeans |
 |---|---|---|---|---|
@@ -42,7 +70,7 @@ How to read this table:
 
 - "Unseen deck, KMeans" clusters the new deck's own games. It does not carry clusters over from other decks, so it is not proof of transfer.
 - At N=50 there are few points per deck (about 45-90 for testing), so these numbers are rough. The same-deck LDA also has few points to learn from.
-- No per-deck normalization was used here. The repo README reports better transfer with it: accuracy 0.812 at N=10 on unseen deck families.
+- No per-deck normalization was used here. The repo README reports better transfer with it: accuracy 0.849 at N=10 on unseen deck families.
 
 ## 2. Fix before submitting
 
@@ -79,8 +107,6 @@ Your needs: a low fee is OK, conference or journal, no fixed date.
 - Real Hearthstone logs do not show all legal options, so the choice-based features cannot be built for step 5. Use the simpler statistics from the `log_power` study.
 - Raw logs are needed only to add a new feature or to check the log reading. The README estimates 10-15 hours to simulate the `log_v2` games again.
 
-## 5. Open questions
+## 5. Open question
 
-- [ ] Aim for CoG 2027 (8 pages, March 1)?
 - [ ] Are the raw logs still on your laptop?
-- [ ] Start steps 1-3?

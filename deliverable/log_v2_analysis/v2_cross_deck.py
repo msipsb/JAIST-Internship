@@ -87,7 +87,12 @@ def _deck_z(df, cols):
 
 
 def _pool(X, y, groups, n, rng):
-    """Average n games from the same (style, deck) cell into one pooled sample."""
+    """Average n games from the same (style, deck) cell into one pooled sample.
+
+    nanmean, not mean: a feature can be undefined in one game (no attack was ever
+    possible, say). A plain mean would then blank it for the whole pooled sample.
+    A feature undefined in all n games stays NaN and is imputed in the pipeline.
+    """
     if n == 1:
         return X, y
     Xs, ys = [], []
@@ -96,7 +101,7 @@ def _pool(X, y, groups, n, rng):
         Xi, yi = X[m], y[m]
         order = rng.permutation(len(Xi))
         for i in range(0, len(order) - n + 1, n):
-            Xs.append(Xi[order[i:i + n]].mean(axis=0))
+            Xs.append(np.nanmean(Xi[order[i:i + n]], axis=0))
             ys.append(yi[order[i]])
     return np.array(Xs), np.array(ys)
 
