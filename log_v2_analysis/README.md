@@ -28,36 +28,41 @@ Leave-one-deck-**archetype**-out, 5 styles, chance = 0.20:
 
 | feature set | acc N=1 | acc N=10 | ARI_direct N=10 | ARI_lda N=10 |
 |---|---|---|---|---|
-| raw (no norm) | 0.406 | 0.517 | 0.231 | 0.291 |
-| **raw+deckz (OLD baseline)** | 0.455 | **0.760** | 0.331 | 0.524 |
-| choice only (proposed) | 0.453 | 0.527 | 0.247 | 0.276 |
-| choice+deckz | 0.465 | 0.617 | 0.293 | 0.341 |
-| **raw+choice+deckz (BEST)** | **0.532** | **0.812** | **0.382** | **0.609** |
+| raw (no norm) | 0.406 | 0.509 | 0.242 | 0.293 |
+| **raw+deckz (OLD baseline)** | 0.455 | **0.762** | 0.334 | 0.533 |
+| choice only (proposed) | 0.453 | 0.671 | 0.255 | 0.412 |
+| choice+deckz | 0.465 | 0.782 | 0.324 | 0.485 |
+| **raw+choice+deckz (BEST)** | **0.532** | **0.849** | **0.416** | **0.684** |
 
-**The deliverable: `raw+choice+deckz` beats the old deck-normalization**, 0.760 ->
-0.812 at N=10 and 0.455 -> 0.532 at N=1. It is still a plain LDA on interpretable
+> **Corrected 2026-12-22.** `v2_cross_deck.py` used to average pooled games with a plain mean, so one undefined value
+> blanked the feature for the whole pooled sample (at N=10: 96% of the attack-target features, 50% of `ch_face_pref`).
+> It now ignores undefined games. Only the N=10 numbers changed. The old N=10 values, in table order, were
+> 0.517 / 0.760 / 0.527 / 0.617 / 0.812.
+
+**The deliverable: `raw+choice+deckz` beats the old deck-normalization**, 0.762 ->
+0.849 at N=10 and 0.455 -> 0.532 at N=1. It is still a plain LDA on interpretable
 statistics -- the only change is adding the choice-relative block to the old
 feature set. It wins on **every** fold, so this is not one lucky deck family:
 
 | held-out family | OLD | BEST |
 |---|---|---|
-| aggro | 0.773 | 0.847 |
-| combo_tempo | 0.800 | 0.836 |
-| highlander_control | 0.692 | 0.735 |
-| midrange | 0.775 | 0.828 |
+| aggro | 0.774 | 0.865 |
+| combo_tempo | 0.789 | 0.849 |
+| highlander_control | 0.702 | 0.803 |
+| midrange | 0.782 | 0.881 |
 
-## The hypothesis that was WRONG
+## The hypothesis that held only in part
 
 The idea was that choice-relative features would **replace** deck-normalization:
 score each chosen option against the legal options available at that decision, so
-the deck cancels out by construction. That is false. **Choice features alone
-(0.527) lose badly to old deck-normalization (0.760) at N=10.**
+the deck cancels out by construction. That is only partly true. **Choice features
+alone (0.671) beat un-normalized raw metrics (0.509) but still lose to old
+deck-normalization (0.762) at N=10.** With deck-normalization, the 12 choice
+features (0.782) about match the 20 raw ones (0.762).
 
 They are **complementary, not a replacement**. Added on top of the old baseline
-they buy +5.2 points; on their own they do not carry enough signal. Where they do
-win alone is the hard case -- a **single game, unsupervised**: ARI_direct 0.115 vs
-0.064, nearly double. Pooling 10 games is exactly the regime where averaging
-rescues the noisy raw metrics, which is why the advantage evaporates there.
+they buy +8.8 points. In the hard case -- a **single game, unsupervised** -- they
+win alone: ARI_direct 0.115 vs 0.064, nearly double.
 
 Note the old baseline is deliberately handed an advantage: its per-deck z-score is
 fit on the **test** deck's own games (that is what "distance from that deck's
@@ -75,8 +80,8 @@ reversal result (mana_eff -0.86, cost_tilt -0.77) came from the *card-sequence-o
 data, and does not reproduce once engine-trace features are available. That
 planned diagnostic is a dead end here.
 
-**2. The sibling-deck leak is negligible.** Holding out one deck (LODO 0.820) vs a
-whole archetype family (LOAO 0.812) barely differs. Transfer is not being propped
+**2. The sibling-deck leak is small.** Holding out one deck (LODO 0.871) vs a
+whole archetype family (LOAO 0.849) differs by about 2 points. Transfer is mostly not propped
 up by a sibling deck of the same family staying in training, which makes the RQ3
 claim stronger than expected.
 

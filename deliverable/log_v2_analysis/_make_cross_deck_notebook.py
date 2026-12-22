@@ -50,13 +50,13 @@ decks and predicts style on decks held out entirely.
 | | old deck-normalization | **this analysis** |
 |---|---|---|
 | accuracy, 1 game | 0.455 | **0.532** |
-| accuracy, 10 pooled games | 0.760 | **0.812** |
+| accuracy, 10 pooled games | 0.762 | **0.849** |
 
 Chance is 0.20. The model is a plain LDA on interpretable statistics — no neural
 network. The gain comes from **adding a new block of features**, not from a bigger
 model.
 
-**And one hypothesis died along the way** (section 6). The new features were meant
+**One hypothesis held only in part** (section 6). The new features were meant
 to *replace* deck-normalization. They do not. They complement it.
 """)
 
@@ -373,19 +373,18 @@ bare(ax); plt.tight_layout(); plt.show()
 ''')
 
 md(r"""
-### The hypothesis that was wrong
+### The hypothesis that held only in part
 
 The choice-relative features were supposed to **replace** deck-normalization — the
 option set is the denominator, so the deck should cancel by construction. That is
-**false**. `choice` alone scores **0.527**; the old `raw+deckz` scores **0.760**. It
-loses, and not narrowly.
+**only partly true**. `choice` alone scores **0.671**: well above un-normalized `raw`
+(**0.509**), but below the old `raw+deckz` (**0.762**). With deck-normalization, the 12
+choice features (**0.782**) about match the 20 raw ones.
 
 They turn out to be **complementary, not a replacement**. Added on top of the old
-baseline they are worth **+5.2 points (0.760 → 0.812)**; alone they do not carry
-enough signal. The one place they win alone is the hardest case — a **single game,
-unsupervised** — where they nearly double the old ARI (0.115 vs 0.064). Pooling 10
-games is precisely the regime where averaging rescues the noisy absolute metrics,
-which is why the advantage evaporates there.
+baseline they are worth **+8.8 points (0.762 → 0.849)**. In the hardest case — a
+**single game, unsupervised** — they win alone and nearly double the old ARI (0.115 vs
+0.064).
 """)
 
 # ---------------------------------------------------------------- per fold
@@ -440,7 +439,7 @@ for off, c, col, lbl in ((-w/2, "LODO", BLUE, "hold out 1 deck (siblings remain)
 ax.axhline(0.2, color=MUTED, ls="--", lw=1.2)
 ax.set_xticks(x); ax.set_xticklabels(ORDER, rotation=18, ha="right", fontsize=8.5)
 ax.set_ylabel("accuracy (N=10)"); ax.set_ylim(0, 1.0)
-ax.set_title("The sibling-deck leak is negligible", loc="left")
+ax.set_title("The sibling-deck leak is small", loc="left")
 legend_above(ax)
 bare(ax, xgrid=False); plt.tight_layout(); plt.show()
 
@@ -450,8 +449,8 @@ print(gap.to_string())
 ''')
 
 md(r"""
-The gap is small — for the best model, 0.820 vs 0.812. Style transfer is **not**
-being propped up by a same-family deck staying in training, which makes the RQ3 claim
+The gap is small — for the best model, 0.871 vs 0.849. Style transfer is **mostly not**
+propped up by a same-family deck staying in training, which makes the RQ3 claim
 stronger than expected. The archetype-level holdout was the right thing to demand; it
 just turned out the result survives it.
 """)
@@ -461,12 +460,12 @@ md(r"""
 ## 9. What this means
 
 **The deliverable.** A simple LDA on `raw+choice+deckz` transfers to unseen decks at
-**0.812** (10 pooled games) and **0.532** (single game), against **0.760 / 0.455** for
+**0.849** (10 pooled games) and **0.532** (single game), against **0.762 / 0.455** for
 the old deck-normalization. It wins on all four folds, against a baseline that was
 allowed to peek at test-deck statistics.
 
-**For RQ3.** At 0.812 on decks never seen in training — well above the 0.20 chance
-floor, and barely different from the 0.820 you get when a sibling deck *is* in
+**For RQ3.** At 0.849 on decks never seen in training — well above the 0.20 chance
+floor, and close to the 0.871 you get when a sibling deck *is* in
 training — the model is reading the player, not just the deck. That is the direct
 evidence the weekly report wanted.
 
@@ -479,9 +478,9 @@ evidence the weekly report wanted.
    uses both.
 
 **Where the remaining headroom is.** The hardest fold is `highlander_control`
-(0.735) — the singleton Reno decks are the most structurally distinct, and that is
+(0.803) — the singleton Reno decks are the most structurally distinct, and that is
 where a deck-agnostic representation would pay off most. And the single-game case
-(0.532) is still far from the pooled case (0.812), which matches the chess-stylometry
+(0.532) is still far from the pooled case (0.849), which matches the chess-stylometry
 paper's finding that style only emerges once games are pooled.
 
 **Methodology notes.**
