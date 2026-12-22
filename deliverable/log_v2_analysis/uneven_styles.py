@@ -203,7 +203,7 @@ NOTES = """
   0.87 / 0.71 / 0.50 / 0.20 for missing styles.
 - **The new features still beat the old ones** on all 9 decks up to 60% and down to 3 styles, but the lead shrinks from
   0.10 to 0.05 and 0.04. With 2 or 1 styles there is no clear lead (6 and 4 of 9 decks).
-- **Which style is common matters a lot.** A common `aggro` is the worst case (0.36 at 60%), then `ramp`. A common `fatigue`,
+- **Which style is common matters a lot.** A common `aggro` is the worst case (0.37 at 60%), then `ramp`. A common `fatigue`,
   `midrange` or `control` does much less harm (0.77 to 0.81 at 60%).
 - **Knowing which styles are present helps.** With 3 styles, accuracy goes from 0.65 to 0.84 if the LDA may only answer
   those 3. That also makes the task easier (3 choices instead of 5).
@@ -301,18 +301,18 @@ def summarize():
     one = new[new.pool.isin(["all games", "one style 40%", "one style 60%", "one style 80%", "1 style"])]
     rows = {}
     for s in STYLES:
-        rows[s] = [f"{one[(one.pool == p) & ((one.which == s) | (p == 'all games'))][f'recall_{s}'].mean():.3f}"
+        rows[s] = [f"{mean(one[(one.pool == p) & ((one.which == s) | (p == 'all games'))], f'recall_{s}').mean():.3f}"
                    for p in ("all games", "one style 40%", "one style 60%", "one style 80%", "1 style")]
     md += ["## N=10, how often the common style itself is recognized (new features, scaled)", "",
            md_table(pd.DataFrame(rows, index=["equal", "40%", "60%", "80%", "100%"]).T, "common style"), ""]
-    t = new[new.pool.isin(ORDER[2:5])].groupby(["which", "pool"]).acc.mean().unstack().map("{:.3f}".format)
+    t = mean(new[new.pool.isin(ORDER[2:5])], "acc", ("which", "pool")).groupby(["which", "pool"]).mean().unstack().map("{:.3f}".format)
     md += ["## N=10, accuracy over all 5 styles, by which style is common (new features, scaled)", "", md_table(t, "common style"), ""]
 
     m = new[new.pool.isin(ORDER[6:])]
     t = pd.DataFrame({"not told (main)": pm(mean(m, "acc")), "told which styles are present": pm(mean(m, "told"))}).reindex(ORDER[6:])
     md += ["## N=10, missing styles: what if the LDA is told which styles are present?", "",
            "With 1 style, being told gives the answer away.", "", md_table(t, "pool"), ""]
-    t = m.groupby(["pool", "which"]).acc.mean().map("{:.3f}".format).reset_index()
+    t = mean(m, "acc", ("pool", "which")).groupby(["pool", "which"]).mean().rename("acc").map("{:.3f}".format).reset_index()
     t["n"] = t.pool.map(ORDER.index)
     t = t.sort_values(["n", "acc"]).set_index("which")[["pool", "acc"]]
     md += ["## N=10, missing styles: every choice of styles (new features, scaled)", "", md_table(t, "styles present"), ""]
@@ -323,7 +323,8 @@ def summarize():
     t = pd.DataFrame({"pools": g.size(), "new features, scaled": g.acc.mean().round(3),
                       "new features, not scaled": g[f"acc {PLAIN}"].mean().round(3),
                       "scaling helps in": g.apply(lambda x: f"{(x.acc > x[f'acc {PLAIN}']).mean():.0%}")})
-    md += ["## N=10, random mixes, by the share of the most common style", "", md_table(t, "most common style"), ""]
+    md += ["## N=10, random mixes, by the share of the most common style", "",
+           "Unlike in the other tables, every pool counts once here, so families with more decks weigh more.", "", md_table(t, "most common style"), ""]
     with open(os.path.join(OUT, "uneven_styles_summary.md"), "w", encoding="utf-8") as fh:
         fh.write("\n".join(md))
     print("\n".join(md))

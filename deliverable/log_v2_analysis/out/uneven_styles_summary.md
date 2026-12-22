@@ -20,7 +20,7 @@ Made by `uneven_styles.py`. 10 seeds, 9 decks, LDA, held-out deck families. Valu
   0.87 / 0.71 / 0.50 / 0.20 for missing styles.
 - **The new features still beat the old ones** on all 9 decks up to 60% and down to 3 styles, but the lead shrinks from
   0.10 to 0.05 and 0.04. With 2 or 1 styles there is no clear lead (6 and 4 of 9 decks).
-- **Which style is common matters a lot.** A common `aggro` is the worst case (0.36 at 60%), then `ramp`. A common `fatigue`,
+- **Which style is common matters a lot.** A common `aggro` is the worst case (0.37 at 60%), then `ramp`. A common `fatigue`,
   `midrange` or `control` does much less harm (0.77 to 0.81 at 60%).
 - **Knowing which styles are present helps.** With 3 styles, accuracy goes from 0.65 to 0.84 if the LDA may only answer
   those 3. That also makes the task easier (3 choices instead of 5).
@@ -121,21 +121,21 @@ Made by `uneven_styles.py`. 10 seeds, 9 decks, LDA, held-out deck families. Valu
 
 | common style | equal | 40% | 60% | 80% | 100% |
 |---|---|---|---|---|---|
-| aggro | 0.997 | 0.895 | 0.365 | 0.017 | 0.000 |
-| control | 0.791 | 0.691 | 0.518 | 0.306 | 0.132 |
-| fatigue | 0.919 | 0.877 | 0.805 | 0.670 | 0.487 |
-| midrange | 0.825 | 0.771 | 0.687 | 0.542 | 0.363 |
-| ramp | 0.793 | 0.492 | 0.190 | 0.040 | 0.004 |
+| aggro | 0.997 | 0.903 | 0.363 | 0.020 | 0.001 |
+| control | 0.762 | 0.663 | 0.501 | 0.300 | 0.136 |
+| fatigue | 0.930 | 0.893 | 0.826 | 0.689 | 0.491 |
+| midrange | 0.815 | 0.763 | 0.680 | 0.539 | 0.362 |
+| ramp | 0.786 | 0.485 | 0.193 | 0.043 | 0.005 |
 
 ## N=10, accuracy over all 5 styles, by which style is common (new features, scaled)
 
 | common style | one style 40% | one style 60% | one style 80% |
 |---|---|---|---|
-| aggro | 0.684 | 0.359 | 0.210 |
-| control | 0.843 | 0.774 | 0.664 |
-| fatigue | 0.847 | 0.814 | 0.753 |
-| midrange | 0.853 | 0.817 | 0.750 |
-| ramp | 0.800 | 0.633 | 0.422 |
+| aggro | 0.685 | 0.366 | 0.214 |
+| control | 0.835 | 0.768 | 0.659 |
+| fatigue | 0.839 | 0.804 | 0.741 |
+| midrange | 0.846 | 0.810 | 0.744 |
+| ramp | 0.794 | 0.633 | 0.422 |
 
 ## N=10, missing styles: what if the LDA is told which styles are present?
 
@@ -152,38 +152,40 @@ With 1 style, being told gives the answer away.
 
 | styles present | pool | acc |
 |---|---|---|
-| control+fatigue+midrange+ramp | 4 styles | 0.620 |
-| aggro+control+fatigue+midrange | 4 styles | 0.736 |
-| aggro+control+midrange+ramp | 4 styles | 0.831 |
-| aggro+fatigue+midrange+ramp | 4 styles | 0.840 |
-| aggro+control+fatigue+ramp | 4 styles | 0.845 |
-| control+midrange+ramp | 3 styles | 0.249 |
-| aggro+fatigue+midrange | 3 styles | 0.503 |
-| control+fatigue+ramp | 3 styles | 0.538 |
-| aggro+control+fatigue | 3 styles | 0.564 |
-| fatigue+midrange+ramp | 3 styles | 0.670 |
-| aggro+control+midrange | 3 styles | 0.741 |
-| aggro+midrange+ramp | 3 styles | 0.781 |
-| control+fatigue+midrange | 3 styles | 0.812 |
-| aggro+fatigue+ramp | 3 styles | 0.838 |
-| aggro+control+ramp | 3 styles | 0.842 |
-| control+ramp | 2 styles | 0.069 |
-| midrange+ramp | 2 styles | 0.150 |
-| aggro+fatigue | 2 styles | 0.217 |
-| aggro+midrange | 2 styles | 0.367 |
-| control+midrange | 2 styles | 0.494 |
-| aggro+control | 2 styles | 0.517 |
-| fatigue+ramp | 2 styles | 0.640 |
-| control+fatigue | 2 styles | 0.688 |
-| fatigue+midrange | 2 styles | 0.847 |
-| aggro+ramp | 2 styles | 0.870 |
-| aggro | 1 style | 0.000 |
-| ramp | 1 style | 0.004 |
-| control | 1 style | 0.132 |
-| midrange | 1 style | 0.363 |
-| fatigue | 1 style | 0.487 |
+| control+fatigue+midrange+ramp | 4 styles | 0.617 |
+| aggro+control+fatigue+midrange | 4 styles | 0.734 |
+| aggro+control+midrange+ramp | 4 styles | 0.819 |
+| aggro+control+fatigue+ramp | 4 styles | 0.840 |
+| aggro+fatigue+midrange+ramp | 4 styles | 0.843 |
+| control+midrange+ramp | 3 styles | 0.243 |
+| aggro+fatigue+midrange | 3 styles | 0.522 |
+| control+fatigue+ramp | 3 styles | 0.531 |
+| aggro+control+fatigue | 3 styles | 0.576 |
+| fatigue+midrange+ramp | 3 styles | 0.671 |
+| aggro+control+midrange | 3 styles | 0.734 |
+| aggro+midrange+ramp | 3 styles | 0.779 |
+| control+fatigue+midrange | 3 styles | 0.803 |
+| aggro+control+ramp | 3 styles | 0.829 |
+| aggro+fatigue+ramp | 3 styles | 0.852 |
+| control+ramp | 2 styles | 0.070 |
+| midrange+ramp | 2 styles | 0.151 |
+| aggro+fatigue | 2 styles | 0.223 |
+| aggro+midrange | 2 styles | 0.372 |
+| control+midrange | 2 styles | 0.477 |
+| aggro+control | 2 styles | 0.514 |
+| fatigue+ramp | 2 styles | 0.646 |
+| control+fatigue | 2 styles | 0.682 |
+| fatigue+midrange | 2 styles | 0.844 |
+| aggro+ramp | 2 styles | 0.873 |
+| aggro | 1 style | 0.001 |
+| ramp | 1 style | 0.005 |
+| control | 1 style | 0.136 |
+| midrange | 1 style | 0.362 |
+| fatigue | 1 style | 0.491 |
 
 ## N=10, random mixes, by the share of the most common style
+
+Unlike in the other tables, every pool counts once here, so families with more decks weigh more.
 
 | most common style | pools | new features, scaled | new features, not scaled | scaling helps in |
 |---|---|---|---|---|

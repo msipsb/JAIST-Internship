@@ -191,6 +191,11 @@ NOTES = """
 - The grids are small. Settings past their edge, tried on the three-family tuning test at N=10, did not help the SVM (C=100) and helped
   gradient boosting by 0.009 (3 leaves per tree). That would not close its gap of 0.024 to LDA.
 - Training fingerprints are drawn with replacement from the same games, so they overlap. This may hurt the flexible models more than LDA.
+- The settings were picked with one seed (seed 0), so the picks are noisy, and this explains part of LDA's lead. With one fixed setting
+  for every family (3 seeds, N=10), logistic regression gets 0.853 (C=1), the neural network 0.851 (32 units, alpha 1) and the
+  SVM 0.850 (C=100, gamma 0.03), against 0.854 for LDA. These settings were picked after seeing the unseen families, so they are upper bounds.
+  So "none did better" holds, but "LDA is the best" does not.
+- At N=50 the neural network and the random forest are within 0.002 of LDA, and each is ahead of it in 4 of 10 seeds.
 - There are only 4 deck families. The gap of 0.008 between LDA and the SVM or logistic regression is too small to call LDA the
   best in general.
 - SD is over seeds (sampling only).

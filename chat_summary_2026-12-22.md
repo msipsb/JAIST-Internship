@@ -46,8 +46,8 @@ It wins on every held-out deck and family. Without the 3 own-turn features it st
 | `deliverable/README.md` | Full project description and main results |
 | `deliverable/log_v2_analysis/v2_cross_deck.py` | Earlier evaluation, one seed: 0.849 for the best set. Small difference from 0.858 because the method differs a little |
 
-`log_v2_analysis/` and `deliverable/log_v2_analysis/` hold the same files, except `cog_*` and `new_deck_*` (only in `deliverable`) and two
-`_patch_*.py` helpers. Change both.
+`log_v2_analysis/` and `deliverable/log_v2_analysis/` hold the same files, except `cog_*`, `new_deck_*`, `other_classifiers*` and
+`uneven_styles*` with their files in `out/` (only in `deliverable`) and two `_patch_*.py` helpers. Change both.
 
 ## 1. Result check
 
