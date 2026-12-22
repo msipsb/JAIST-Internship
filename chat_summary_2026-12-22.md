@@ -1,5 +1,10 @@
 # Chat summary: result check and paper plan (2026-12-22)
 
+> **Update, same day:** steps 1-3 are done, aiming for CoG 2027. Results: `deliverable/log_v2_analysis/out/cog_summary.md`.
+> They replace the "By deck" table below, which used one split and no per-deck normalization. With it, LDA reaches
+> ARI 0.96 on an unseen deck at N=50 (0.61 without). The same-deck LDA value of 0.821 was low only because it had too few training points;
+> the new value is 0.997.
+
 ## Short version
 
 - The ARI of about 0.99 is real for both LDA and KMeans, but only when about 50-120 games of the same style are averaged together.
