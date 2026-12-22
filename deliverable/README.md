@@ -88,6 +88,14 @@ With an uneven mix the accuracy drops: 0.80 / 0.68 / 0.56 when one style is 40% 
 60% / 80% of the games, and 0.77 / 0.65 / 0.49 / 0.20 with only 4 / 3 / 2 / 1 styles
 (10 seeds, 0.858 with an even mix; `log_v2_analysis/out/uneven_styles_summary.md`).
 Without any scaling the same features get 0.66 for every mix.
+A fix that uses no labels wins back more than half of the loss when the mix is very
+uneven: 0.79 / 0.77 at 60% / 80% and 0.77 / 0.73 / 0.56 with 3 / 2 / 1 styles. It gains
+nothing at 40% (0.80) and little with 4 styles (0.79), and the even mix falls to 0.80.
+A careful version keeps the even mix (0.855): 0.83 / 0.76 / 0.68 at 40% / 60% / 80% and
+0.80 / 0.71 / 0.57 / 0.28 with 4 / 3 / 2 / 1 styles. No scaling (0.66) is still better than
+the first fix with 1 style, and than the careful one with 2 or 1 styles. The fix needs to
+know which games belong to the same player, and it was developed on these same 9 decks
+(`log_v2_analysis/out/fix_uneven_styles_summary.md`).
 
 **Why it helps.** `ch_face_pref` — *given that both a face attack and a minion
 trade were legal here, did the player go face?* — is the **most cross-deck-stable
