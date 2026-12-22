@@ -47,7 +47,9 @@ careful fix at 80% and with 3 or fewer styles, and equal to it at 60%.
 | ARI with 5 styles, all games: grouping / trained classifier | 0.949 / 0.756 | 1.000 / 0.933 | 1.000 / 0.972 |
 | ARI with 5 styles, 18 players per style: grouping / trained classifier | 0.738 / 0.781 | 1.000 / 0.920 | 1.000 / 0.972 |
 
-As on the old decks, the trained classifier is better when players and games are both few.
+With 18 players per style, 10 games and all five styles present, grouping is ahead of the trained classifier in 8 of 10 runs (median ARI 0.945
+against 0.781). Its mean is lower only because it finds a single group in the other two runs, which gives an ARI of 0. The nine old decks
+are different: there the classifier is ahead in 53 of 90 runs, and grouping never fell to a single group.
 
 ## Extra (not in the plan, no pass mark)
 
@@ -66,9 +68,13 @@ The code was written before the new deck was played. The scores were seen once a
 
 - **It is one deck.** It shows that the method does not fail on this new deck, not that it works on every deck.
 - **Engine errors: 427 of 4,926 tries (8.7%) stopped with an error** and were played again, as in the first data. One ramp game failed five times and is
-  missing. It is mostly one bug of SabberStone when minions are placed. It hit Murloc Druid most in the old data too (3% to 6% in four of its styles).
-  It is not even over styles: 4% of aggro tries and 15% of ramp tries. So games that would have run into this bug are missing from the
-  test, and its effect on the scores was not measured.
+  missing. It is mostly one bug of SabberStone when minions are placed. The old decks had far fewer errors: 0.6% of the tries in
+  the replay (23 of 4,073) and 0.8% in the first data (320 of 40,812). Murloc Druid was hit most there: 3.5% of the tries in the first data, by style
+  0.3% (aggro), 3.5% (control), 3.3% (fatigue), 4.1% (midrange) and 6.0% (ramp). Source: the last output of `../log_v2/run_batch_v2.ipynb`,
+  errors divided by games plus errors.
+  On the new deck it is not even over styles: 4% of aggro tries and 15% of ramp tries. So games that would have run into this bug are missing
+  from the test. The effect was not measured directly. A later, unplanned check removed up to twice as many more games of the same kind (the
+  longest ones, for example): accuracy with all features moved by at most 0.02 and the lead over raw features did not shrink.
 - **SabberStone is not fully unchanged**: Bear Trap was made to work (see the plan). This is a card of one of the nine opponents.
 - **The setting of the careful fix is not stable.** With the same 8 training decks, the paper's run picked another setting (reweight, 20 rounds) because
   the random draw of training games was different. That setting gives 0.852 (even mix), 0.841 (60%) and 0.814 (80%) here.
