@@ -20,10 +20,11 @@ It wins on every held-out deck and family. Without the 3 own-turn features it st
 - [x] Fixed a missing-value bug in `v2_cross_deck.py`, then updated its results, figures, READMEs and notebook
 - [x] Renamed 3 raw features to `raw_own_turn_*`, because they count only the player's own turns, and tested without them
 - [x] The ARI plots now draw chance at 0
+- [x] Step 4: new deck with style labels hidden and the number of styles unknown. With 10 games per player the method finds
+  the right number of styles in 88% of runs, and with 25 games in 97%. ARI with all 5 styles is 0.79 and 0.95
 
 ### To do
 
-- [ ] Step 4: new deck with style labels hidden and the number of styles unknown
 - Step 5 (human games) is future work, not part of this paper
 - [ ] Check CoG fees and rules on the official site
 - [ ] Decide whether to make the repo private (it is public, and CoG is double-blind)
@@ -35,10 +36,12 @@ It wins on every held-out deck and family. Without the 3 own-turn features it st
 |---|---|
 | `deliverable/log_v2_analysis/out/cog_summary.md` | All tables from steps 1-3, and the limits |
 | `deliverable/log_v2_analysis/cog_experiments.py` | Makes them (10 seeds, about 3-4 minutes) |
+| `deliverable/log_v2_analysis/out/new_deck_summary.md` | All tables from step 4, and the limits |
+| `deliverable/log_v2_analysis/new_deck_unknown_styles.py` | Makes them (10 seeds, about 30 minutes) |
 | `deliverable/README.md` | Full project description and main results |
 | `deliverable/log_v2_analysis/v2_cross_deck.py` | Earlier evaluation, one seed: 0.849 for the best set. Small difference from 0.858 because the method differs a little |
 
-`log_v2_analysis/` and `deliverable/log_v2_analysis/` hold the same files, except `cog_*` (only in `deliverable`) and two
+`log_v2_analysis/` and `deliverable/log_v2_analysis/` hold the same files, except `cog_*` and `new_deck_*` (only in `deliverable`) and two
 `_patch_*.py` helpers. Change both.
 
 ## 1. Result check

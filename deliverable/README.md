@@ -140,7 +140,23 @@ feature set differs (`out/cardseq_vs_full_ari.csv`):
 
 The full log needs ~10 games to pass where the card sequence needs ~50.
 
-### 2.4 Bottom line
+### 2.4 A new deck with the style labels hidden
+
+Here the method gets one unseen deck's games with no style labels, and is not told how many styles there are. The styles
+really present are varied from 1 to 5. It is only told which N games come from the same player.
+
+| games per player (N) | right number of styles | ARI, 5 styles present | ARI, LDA trained on other decks |
+| --- | --- | --- | --- |
+| 10 | 88% | 0.79 | 0.71 |
+| 25 | 97% | 0.95 | 0.87 |
+| 50 | 97% | 0.98 | 0.94 |
+
+The main step is to measure the game-to-game noise inside each player's own games and scale it out before grouping. On 3
+of the 4 deck families the chosen method uses no training decks at all. The styles are AI agents, so all players of one
+style are the same. Real players differ, and this test does not cover that. Code: `log_v2_analysis/new_deck_unknown_styles.py`.
+All tables and limits: `log_v2_analysis/out/new_deck_summary.md`.
+
+### 2.5 Bottom line
 
 Style is recoverable, but **only with the deck accounted for**. Choice-relative
 features are the best deck-independent signal found so far and they improve
