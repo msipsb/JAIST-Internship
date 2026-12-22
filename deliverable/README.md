@@ -195,6 +195,7 @@ unchanged if you treat this folder as the project root.
 | `sabberstone_simulator.py` | loads the SabberStone C# engine in-process via pythonnet and drives the match loop (mulligan → look-ahead search → apply best line) |
 | `sim_rich.py` | plays one game and writes **per-decision JSONL**: legal options, chosen task, full pre-action state, attributed post-action events |
 | `decks_v2.py` | the 9 deck lists, rebuilt at runtime — `Decks.cs` has crash-prone cards commented out, leaving 6 of 9 decks under 30 cards (Zoo at 11); 47 of the 49 commented copies are in fact implemented, so this restores them |
+| `tenth_deck/` | a test on a tenth deck that was never used for any choice: plan, code to play the games, results |
 | `log_v2/run_batch_matrix_v2.py` | the 40,500-game matrix driver — resumable, atomic writes |
 | `log_v2/run_batch_v2.ipynb` | notebook runner, one cell per P1 deck |
 | `log_power/sim_powerlog.py` | same game, `GameConfig.History=True`, rendered to `Power.log` |

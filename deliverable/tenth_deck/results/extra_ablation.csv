@@ -1,0 +1,9 @@
+features,lda_acc
+attack target,-0.0425
+attack / face,-0.0296
+board / trades,-0.0229
+card play,-0.0051
+hero power,-0.0049
+game length,-0.0018
+own-turn damage / heal,0.0007
+mana / card cost,0.0147

@@ -1,0 +1,4 @@
+rule,value,limit,pass
+AUC,0.4953,0.55,True
+largest mean difference,0.0422,0.1,True
+accuracy difference,0.0099,0.03,True
