@@ -21,12 +21,10 @@ jupyter lab log_power_analysis/playstyle_powerlog.ipynb
 | --- | --- |
 | unsupervised | **KMeans, k = 5** |
 | supervised | **LinearDiscriminantAnalysis** |
-| metric | **adjusted Rand index (ARI)** — **0.20 chance line**, perfect 1.000 |
+| metric | **adjusted Rand index (ARI)** — chance 0, perfect 1.000 |
 
-The 0.20 line is the reference bar shared with the `log_v2` notebooks (random
-guessing among 5 equiprobable styles). ARI's own null expectation is 0, so a
-score between 0 and 0.20 is still above ARI-chance — 0.20 is the comparison bar,
-not the floor.
+Chance is 0 for ARI. The 0.20 chance level (random guessing among 5 equal styles)
+applies to accuracy and recall only.
 
 Protocols: pooled (all decks), **within-deck** (fit and score inside one deck),
 **LODO** (leave-one-deck-out, 9 folds) and **LOAO** (leave-one-archetype-out,
@@ -59,8 +57,7 @@ second, slightly stricter LODO rather than a categorically harder test.
 | cross-deck LODO (mean of 9) | 0.127 | 0.050 | 0.088 |
 | cross-family LOAO (mean of 4) | 0.118 | 0.039 | 0.050 |
 
-Within-deck LDA is the **only single-game protocol that clears the 0.20 line**,
-and only just. With decks pooled, aggregating games into fingerprints reaches ARI
+Every single-game score is above chance (0) but low; within-deck LDA is the best. With decks pooled, aggregating games into fingerprints reaches ARI
 0.90 at N = 50 (LDA) / N = 90 (KMeans). Across decks the same aggregation
 plateaus at 0.469 (LODO) and 0.597 (LOAO) at N = 100 — **pooling fixes noise, not
 domain shift.**

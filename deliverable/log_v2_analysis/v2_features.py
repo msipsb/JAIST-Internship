@@ -278,8 +278,10 @@ def extract_game(path):
         "raw_n_turns": nt,
         "raw_n_decisions": n_dec,
         "raw_face_dmg_per_turn": face_dmg / nt,
-        "raw_dmg_taken_per_turn": dmg_taken / nt,
-        "raw_heal_per_turn": heal_self / nt,
+        # The events above come from P1's own decision records, so the raw_own_turn_* values and
+        # raw_opp_minions_killed_per_turn miss everything that happens during the opponent's turn.
+        "raw_own_turn_dmg_taken_per_turn": dmg_taken / nt,
+        "raw_own_turn_heal_per_turn": heal_self / nt,
         "raw_face_attack_ratio": (n_face_attacks / n_attacks) if n_attacks else None,
         "raw_attacks_per_turn": n_attacks / nt,
         "raw_cards_per_turn": n_plays / nt,
@@ -292,7 +294,7 @@ def extract_game(path):
         "raw_hero_power_per_turn": n_hero_power / nt,
         "raw_board_size_mean": (sum(board_sizes) / len(board_sizes)) if board_sizes else None,
         "raw_opp_minions_killed_per_turn": opp_minions_killed / nt,
-        "raw_my_minions_lost_per_turn": my_minions_lost / nt,
+        "raw_own_turn_minions_lost_per_turn": my_minions_lost / nt,
         "raw_first_minion_turn": first_minion_turn,
         "raw_deck_count_end": deck_count_end,
     })

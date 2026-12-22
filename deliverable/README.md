@@ -29,9 +29,8 @@ real Hearthstone log does not contain. It is the reality check.
 * **Matrix**: 5 P1 agents × 5 P2 agents × 9 P2 decks × 20 games = 4,500 games per
   P1 deck cell; 9 cells = 40,500 games.
 * **Model policy** everywhere: unsupervised = KMeans (k=5), supervised = LDA,
-  metric = adjusted Rand index (ARI). **Chance line drawn at 0.20** (random guess
-  among 5 equiprobable styles). ARI's own null is 0, so 0.20 is the comparison
-  bar, not the floor.
+  metric = adjusted Rand index (ARI). **Chance is 0 for ARI** and
+  0.20 for accuracy (random guess among 5 equal styles).
 
 **The 9 decks are 9 different hero classes, so cross-deck really is a domain
 shift.** Class cards cannot cross classes; card-name Jaccard averages **0.020**
@@ -50,7 +49,7 @@ Every action is scored against the options that were **legally available at that
 decision**, so the deck becomes the denominator instead of part of the signal.
 A style is "what you picked out of what you were offered".
 
-Leave-one-archetype-out, 5 styles, chance = 0.20:
+Leave-one-archetype-out, 5 styles. Chance: accuracy 0.20, ARI 0:
 
 | feature set | acc N=1 | acc N=10 | ARI_direct N=10 | ARI_lda N=10 |
 | --- | --- | --- | --- | --- |
@@ -61,7 +60,7 @@ Leave-one-archetype-out, 5 styles, chance = 0.20:
 | **raw+choice+deckz (BEST)** | **0.532** | **0.849** | **0.416** | **0.684** |
 
 > **Corrected 2026-12-22.** `v2_cross_deck.py` used to average pooled games with a plain mean, so one undefined value
-> blanked the feature for the whole pooled sample (at N=10: 96% of the attack-target features, 50% of `ch_face_pref`).
+> blanked the feature for the whole pooled sample (at N=10, measured over all style and deck cells: about 76% of the attack-target values, 36% of `ch_face_pref`).
 > It now ignores undefined games. Only the N=10 numbers changed. The old N=10 values, in table order, were
 > 0.517 / 0.760 / 0.527 / 0.617 / 0.812.
 
@@ -79,10 +78,12 @@ ones (0.762). The two blocks are **complementary** — choice is worth +8.8 poin
 on top of the baseline. In the hard case, a **single game, unsupervised**, choice
 alone wins: ARI_direct 0.115 vs 0.064, nearly double.
 
-Note the old baseline is deliberately handed an advantage: its per-deck z-score
-is fit on the **test** deck's own games, so it peeks at test-deck statistics.
-The choice features never do. Beating a transductive baseline with an inductive
-model is the stronger claim.
+Note that every `+deckz` set, the best one included, fits its per-deck z-score on
+the **test** deck's own games (without labels), so it is transductive. The
+comparison with the old baseline is fair because both do this. Only `raw` and
+`choice` never see the test deck, and `choice` alone does not beat the baseline
+at N=10. In use, the z-score needs a pool of games from the new deck with a
+similar mix of styles.
 
 **Why it helps.** `ch_face_pref` — *given that both a face attack and a minion
 trade were legal here, did the player go face?* — is the **most cross-deck-stable
@@ -114,8 +115,8 @@ necessarily a raw-statistics study (35 per-game statistics, P1's viewpoint only)
 | cross-deck LODO (mean of 9) | 0.127 | 0.050 | 0.088 |
 | cross-family LOAO (mean of 4) | 0.118 | 0.039 | 0.050 |
 
-Within-deck LDA is the **only single-game protocol that clears 0.20**, and only
-just. Pooling games into fingerprints reaches ARI 0.90 at N=50 (LDA) with decks
+Every single-game score is above chance (ARI 0) but low; within-deck LDA is the best.
+Pooling games into fingerprints reaches ARI 0.90 at N=50 (LDA) with decks
 pooled, but across decks the same aggregation plateaus at 0.469 (LODO) / 0.597
 (LOAO) at N=100 — **pooling fixes noise, not domain shift.** Per-deck z-scoring
 lifts LODO 0.127 → 0.156, so part of the gap is a per-deck offset but most is
@@ -145,7 +146,8 @@ Style is recoverable, but **only with the deck accounted for**. Choice-relative
 features are the best deck-independent signal found so far and they improve
 cross-deck transfer on every fold — but they supplement deck-normalisation, they
 do not replace it. On a real client log, where choice-relative features are
-impossible, single-game cross-deck inference stays near chance.
+impossible, single-game cross-deck inference is low, but above chance
+(accuracy about 0.40 against 0.20).
 
 ---
 
@@ -277,6 +279,17 @@ runs it.
   describe the deck's option supply rather than the preference within it.
 * **Labels never touch the features.** `style`/`deck` come from each cell's
   `summary.csv`, joined on file name; the `.log` never names the agent.
+* **Four `raw_*` features count own-turn events only.** `raw_own_turn_dmg_taken_per_turn`,
+  `raw_own_turn_minions_lost_per_turn`, `raw_own_turn_heal_per_turn` and
+  `raw_opp_minions_killed_per_turn` miss what happens in the opponent's turn.
+  `raw_face_dmg_per_turn` uses the same records but loses almost nothing (aggro 2.93
+  here, 2.91 in `log_power`). For
+  aggro, damage taken is 0.02 per turn here and 4.33 in `log_power`, which counts
+  the full game. A fix needs the raw `log_v2` logs, which no longer exist. The first
+  three were renamed on 2026-12-22 (before: `raw_dmg_taken_per_turn`,
+  `raw_my_minions_lost_per_turn`, `raw_heal_per_turn`). Without these
+  three, accuracy on an unseen deck family at N=10 is 0.850 instead of 0.858
+  (10 seeds, `out/cog_summary.md` in `deliverable/log_v2_analysis/`).
 * **Focal player is P1 only.** The opponent is never used as a labelled sample,
   to avoid correlated duplicate rows.
 * **`log_power` games are new games.** They were re-simulated, not converted —

@@ -24,7 +24,7 @@ logic, so its numbers cannot drift from the script's.
 
 ## Headline
 
-Leave-one-deck-**archetype**-out, 5 styles, chance = 0.20:
+Leave-one-deck-**archetype**-out, 5 styles. Chance: accuracy 0.20, ARI 0:
 
 | feature set | acc N=1 | acc N=10 | ARI_direct N=10 | ARI_lda N=10 |
 |---|---|---|---|---|
@@ -35,7 +35,7 @@ Leave-one-deck-**archetype**-out, 5 styles, chance = 0.20:
 | **raw+choice+deckz (BEST)** | **0.532** | **0.849** | **0.416** | **0.684** |
 
 > **Corrected 2026-12-22.** `v2_cross_deck.py` used to average pooled games with a plain mean, so one undefined value
-> blanked the feature for the whole pooled sample (at N=10: 96% of the attack-target features, 50% of `ch_face_pref`).
+> blanked the feature for the whole pooled sample (at N=10, measured over all style and deck cells: about 76% of the attack-target values, 36% of `ch_face_pref`).
 > It now ignores undefined games. Only the N=10 numbers changed. The old N=10 values, in table order, were
 > 0.517 / 0.760 / 0.527 / 0.617 / 0.812.
 
@@ -64,10 +64,11 @@ They are **complementary, not a replacement**. Added on top of the old baseline
 they buy +8.8 points. In the hard case -- a **single game, unsupervised** -- they
 win alone: ARI_direct 0.115 vs 0.064, nearly double.
 
-Note the old baseline is deliberately handed an advantage: its per-deck z-score is
-fit on the **test** deck's own games (that is what "distance from that deck's
-average player" means, and it is what the earlier reports did). It therefore peeks
-at test-deck statistics. Choice features never do.
+Note that every `+deckz` set, the best one included, fits its per-deck z-score on the
+**test** deck's own games, without labels (that is what "distance from that deck's
+average player" means). They are transductive, so the comparison between them is
+fair. Only `raw` and `choice` never see the test deck, and `choice` alone does not
+beat the old baseline at N=10.
 
 ## Two findings that change next week's plan
 
@@ -125,6 +126,17 @@ within it. Absolute rates measure what the deck handed you.
   encodes deck identity rather than style.
 - **`ch_n_options`, `ch_face_dilemma_rate` excluded**: they describe the deck's
   option supply, not the preference within it.
+- **Four `raw_*` features count own-turn events only.** `raw_own_turn_dmg_taken_per_turn`,
+  `raw_own_turn_minions_lost_per_turn`, `raw_own_turn_heal_per_turn` and
+  `raw_opp_minions_killed_per_turn` miss what happens in the opponent's turn.
+  `raw_face_dmg_per_turn` uses the same records but loses almost nothing (aggro 2.93
+  here, 2.91 in `log_power`). For
+  aggro, damage taken is 0.02 per turn here and 4.33 in `log_power`, which counts
+  the full game. A fix needs the raw `log_v2` logs, which no longer exist. The first
+  three were renamed on 2026-12-22 (before: `raw_dmg_taken_per_turn`,
+  `raw_my_minions_lost_per_turn`, `raw_heal_per_turn`). Without these
+  three, accuracy on an unseen deck family at N=10 is 0.850 instead of 0.858
+  (10 seeds, `out/cog_summary.md` in `deliverable/log_v2_analysis/`).
 - Focal player is p1 (the folder's own agent); the opponent is never used as a
   labeled sample, to avoid correlated duplicate rows.
 - Deck archetype families are a **judgement call**, edit `DECK_FAMILY` in

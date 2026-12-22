@@ -16,6 +16,8 @@ Made by `cog_experiments.py`. 10 seeds. Values are mean ± SD over seeds, after 
 | raw+deckz | 0.178 ± 0.003 | 0.482 ± 0.007 | 0.650 ± 0.013 | 0.863 ± 0.012 | 0.965 ± 0.013 | 1.000 ± 0.000 |
 | choice+deckz | 0.202 ± 0.002 | 0.481 ± 0.006 | 0.663 ± 0.009 | 0.896 ± 0.011 | 0.986 ± 0.012 | 1.000 ± 0.000 |
 | raw+choice+deckz | 0.269 ± 0.001 | 0.630 ± 0.009 | 0.808 ± 0.016 | 0.963 ± 0.011 | 0.998 ± 0.003 | 1.000 ± 0.000 |
+| raw+deckz, no own-turn | 0.164 ± 0.003 | 0.456 ± 0.008 | 0.621 ± 0.012 | 0.835 ± 0.013 | 0.949 ± 0.016 | 1.000 ± 0.000 |
+| raw+choice+deckz, no own-turn | 0.262 ± 0.002 | 0.616 ± 0.007 | 0.794 ± 0.014 | 0.960 ± 0.016 | 0.997 ± 0.004 | 1.000 ± 0.000 |
 
 ## mixed: KMeans ARI
 
@@ -31,6 +33,8 @@ Made by `cog_experiments.py`. 10 seeds. Values are mean ± SD over seeds, after 
 | raw+deckz | 0.048 ± 0.002 | 0.228 ± 0.018 | 0.362 ± 0.010 | 0.562 ± 0.024 | 0.746 ± 0.034 | 0.969 ± 0.024 |
 | choice+deckz | 0.101 ± 0.001 | 0.334 ± 0.036 | 0.553 ± 0.017 | 0.850 ± 0.018 | 0.965 ± 0.013 | 1.000 ± 0.000 |
 | raw+choice+deckz | 0.064 ± 0.002 | 0.331 ± 0.041 | 0.536 ± 0.011 | 0.810 ± 0.040 | 0.944 ± 0.024 | 1.000 ± 0.000 |
+| raw+deckz, no own-turn | 0.049 ± 0.002 | 0.225 ± 0.013 | 0.348 ± 0.014 | 0.550 ± 0.019 | 0.726 ± 0.024 | 0.944 ± 0.025 |
+| raw+choice+deckz, no own-turn | 0.061 ± 0.002 | 0.301 ± 0.033 | 0.532 ± 0.010 | 0.805 ± 0.044 | 0.943 ± 0.023 | 1.000 ± 0.000 |
 
 ## mixed: LDA accuracy
 
@@ -46,6 +50,8 @@ Made by `cog_experiments.py`. 10 seeds. Values are mean ± SD over seeds, after 
 | raw+deckz | 0.474 ± 0.004 | 0.722 ± 0.005 | 0.828 ± 0.009 | 0.941 ± 0.006 | 0.986 ± 0.005 | 1.000 ± 0.000 |
 | choice+deckz | 0.493 ± 0.003 | 0.728 ± 0.005 | 0.841 ± 0.005 | 0.956 ± 0.005 | 0.994 ± 0.005 | 1.000 ± 0.000 |
 | raw+choice+deckz | 0.559 ± 0.002 | 0.820 ± 0.005 | 0.915 ± 0.007 | 0.985 ± 0.004 | 0.999 ± 0.001 | 1.000 ± 0.000 |
+| raw+deckz, no own-turn | 0.460 ± 0.002 | 0.703 ± 0.006 | 0.810 ± 0.008 | 0.927 ± 0.006 | 0.979 ± 0.007 | 1.000 ± 0.000 |
+| raw+choice+deckz, no own-turn | 0.554 ± 0.002 | 0.813 ± 0.004 | 0.908 ± 0.007 | 0.984 ± 0.007 | 0.999 ± 0.002 | 1.000 ± 0.000 |
 
 ## within: LDA ARI
 
@@ -61,6 +67,8 @@ Made by `cog_experiments.py`. 10 seeds. Values are mean ± SD over seeds, after 
 | raw+deckz | 0.225 ± 0.003 | 0.528 ± 0.009 | 0.679 ± 0.010 | 0.865 ± 0.016 | 0.959 ± 0.012 |
 | choice+deckz | 0.260 ± 0.002 | 0.548 ± 0.009 | 0.712 ± 0.008 | 0.899 ± 0.011 | 0.980 ± 0.013 |
 | raw+choice+deckz | 0.328 ± 0.003 | 0.674 ± 0.007 | 0.834 ± 0.010 | 0.968 ± 0.009 | 0.997 ± 0.003 |
+| raw+deckz, no own-turn | 0.213 ± 0.003 | 0.502 ± 0.005 | 0.644 ± 0.008 | 0.832 ± 0.012 | 0.937 ± 0.014 |
+| raw+choice+deckz, no own-turn | 0.321 ± 0.003 | 0.664 ± 0.007 | 0.821 ± 0.011 | 0.959 ± 0.010 | 0.996 ± 0.004 |
 
 ## within: KMeans ARI
 
@@ -76,6 +84,8 @@ Made by `cog_experiments.py`. 10 seeds. Values are mean ± SD over seeds, after 
 | raw+deckz | 0.074 ± 0.003 | 0.308 ± 0.009 | 0.425 ± 0.011 | 0.581 ± 0.014 | 0.764 ± 0.025 |
 | choice+deckz | 0.141 ± 0.005 | 0.390 ± 0.010 | 0.563 ± 0.013 | 0.825 ± 0.025 | 0.959 ± 0.008 |
 | raw+choice+deckz | 0.131 ± 0.004 | 0.395 ± 0.008 | 0.538 ± 0.015 | 0.799 ± 0.025 | 0.941 ± 0.015 |
+| raw+deckz, no own-turn | 0.070 ± 0.002 | 0.298 ± 0.010 | 0.416 ± 0.012 | 0.573 ± 0.021 | 0.744 ± 0.018 |
+| raw+choice+deckz, no own-turn | 0.129 ± 0.004 | 0.391 ± 0.005 | 0.536 ± 0.013 | 0.794 ± 0.026 | 0.935 ± 0.016 |
 
 ## within: LDA accuracy
 
@@ -91,6 +101,8 @@ Made by `cog_experiments.py`. 10 seeds. Values are mean ± SD over seeds, after 
 | raw+deckz | 0.511 ± 0.003 | 0.746 ± 0.006 | 0.842 ± 0.006 | 0.940 ± 0.008 | 0.983 ± 0.005 |
 | choice+deckz | 0.540 ± 0.002 | 0.766 ± 0.006 | 0.866 ± 0.005 | 0.958 ± 0.005 | 0.992 ± 0.005 |
 | raw+choice+deckz | 0.605 ± 0.002 | 0.844 ± 0.004 | 0.927 ± 0.005 | 0.987 ± 0.004 | 0.999 ± 0.001 |
+| raw+deckz, no own-turn | 0.498 ± 0.002 | 0.726 ± 0.004 | 0.820 ± 0.006 | 0.924 ± 0.007 | 0.974 ± 0.006 |
+| raw+choice+deckz, no own-turn | 0.598 ± 0.002 | 0.837 ± 0.004 | 0.921 ± 0.005 | 0.983 ± 0.004 | 0.999 ± 0.002 |
 
 ## LODO: LDA ARI
 
@@ -106,6 +118,8 @@ Made by `cog_experiments.py`. 10 seeds. Values are mean ± SD over seeds, after 
 | raw+deckz | 0.173 ± 0.001 | 0.430 ± 0.004 | 0.570 ± 0.006 | 0.742 ± 0.013 | 0.841 ± 0.013 |
 | choice+deckz | 0.189 ± 0.001 | 0.428 ± 0.004 | 0.578 ± 0.009 | 0.778 ± 0.010 | 0.883 ± 0.016 |
 | raw+choice+deckz | 0.252 ± 0.001 | 0.566 ± 0.005 | 0.728 ± 0.008 | 0.894 ± 0.008 | 0.961 ± 0.014 |
+| raw+deckz, no own-turn | 0.160 ± 0.000 | 0.408 ± 0.003 | 0.542 ± 0.006 | 0.703 ± 0.012 | 0.807 ± 0.018 |
+| raw+choice+deckz, no own-turn | 0.244 ± 0.000 | 0.556 ± 0.004 | 0.716 ± 0.006 | 0.880 ± 0.009 | 0.953 ± 0.015 |
 
 ## LODO: KMeans ARI
 
@@ -121,6 +135,8 @@ Made by `cog_experiments.py`. 10 seeds. Values are mean ± SD over seeds, after 
 | raw+deckz | 0.056 ± 0.001 | 0.222 ± 0.005 | 0.340 ± 0.005 | 0.468 ± 0.008 | 0.545 ± 0.013 |
 | choice+deckz | 0.115 ± 0.008 | 0.306 ± 0.004 | 0.392 ± 0.006 | 0.477 ± 0.016 | 0.516 ± 0.024 |
 | raw+choice+deckz | 0.086 ± 0.002 | 0.309 ± 0.004 | 0.401 ± 0.008 | 0.493 ± 0.014 | 0.540 ± 0.008 |
+| raw+deckz, no own-turn | 0.057 ± 0.001 | 0.216 ± 0.005 | 0.328 ± 0.006 | 0.457 ± 0.006 | 0.531 ± 0.015 |
+| raw+choice+deckz, no own-turn | 0.085 ± 0.002 | 0.306 ± 0.004 | 0.395 ± 0.009 | 0.486 ± 0.022 | 0.534 ± 0.007 |
 
 ## LODO: LDA accuracy
 
@@ -136,6 +152,8 @@ Made by `cog_experiments.py`. 10 seeds. Values are mean ± SD over seeds, after 
 | raw+deckz | 0.457 ± 0.001 | 0.675 ± 0.004 | 0.772 ± 0.005 | 0.873 ± 0.008 | 0.925 ± 0.007 |
 | choice+deckz | 0.472 ± 0.001 | 0.687 ± 0.004 | 0.789 ± 0.006 | 0.899 ± 0.006 | 0.950 ± 0.007 |
 | raw+choice+deckz | 0.539 ± 0.001 | 0.778 ± 0.003 | 0.873 ± 0.004 | 0.955 ± 0.004 | 0.984 ± 0.006 |
+| raw+deckz, no own-turn | 0.443 ± 0.001 | 0.655 ± 0.003 | 0.749 ± 0.004 | 0.846 ± 0.007 | 0.903 ± 0.010 |
+| raw+choice+deckz, no own-turn | 0.531 ± 0.000 | 0.772 ± 0.002 | 0.866 ± 0.003 | 0.948 ± 0.004 | 0.980 ± 0.006 |
 
 ## LOAO: LDA ARI
 
@@ -151,6 +169,8 @@ Made by `cog_experiments.py`. 10 seeds. Values are mean ± SD over seeds, after 
 | raw+deckz | 0.163 ± 0.001 | 0.417 ± 0.006 | 0.548 ± 0.003 | 0.711 ± 0.012 | 0.798 ± 0.016 |
 | choice+deckz | 0.177 ± 0.001 | 0.409 ± 0.005 | 0.551 ± 0.007 | 0.733 ± 0.011 | 0.837 ± 0.012 |
 | raw+choice+deckz | 0.242 ± 0.001 | 0.546 ± 0.006 | 0.701 ± 0.006 | 0.857 ± 0.009 | 0.926 ± 0.014 |
+| raw+deckz, no own-turn | 0.152 ± 0.000 | 0.395 ± 0.004 | 0.521 ± 0.006 | 0.667 ± 0.008 | 0.754 ± 0.008 |
+| raw+choice+deckz, no own-turn | 0.236 ± 0.000 | 0.535 ± 0.005 | 0.686 ± 0.004 | 0.845 ± 0.011 | 0.915 ± 0.014 |
 
 ## LOAO: KMeans ARI
 
@@ -166,6 +186,8 @@ Made by `cog_experiments.py`. 10 seeds. Values are mean ± SD over seeds, after 
 | raw+deckz | 0.053 ± 0.001 | 0.199 ± 0.005 | 0.313 ± 0.007 | 0.434 ± 0.007 | 0.503 ± 0.012 |
 | choice+deckz | 0.092 ± 0.009 | 0.271 ± 0.003 | 0.350 ± 0.007 | 0.417 ± 0.025 | 0.462 ± 0.020 |
 | raw+choice+deckz | 0.078 ± 0.002 | 0.279 ± 0.004 | 0.342 ± 0.008 | 0.409 ± 0.009 | 0.440 ± 0.006 |
+| raw+deckz, no own-turn | 0.055 ± 0.001 | 0.193 ± 0.003 | 0.303 ± 0.007 | 0.425 ± 0.007 | 0.482 ± 0.015 |
+| raw+choice+deckz, no own-turn | 0.077 ± 0.003 | 0.276 ± 0.003 | 0.335 ± 0.006 | 0.404 ± 0.009 | 0.445 ± 0.007 |
 
 ## LOAO: LDA accuracy
 
@@ -181,6 +203,8 @@ Made by `cog_experiments.py`. 10 seeds. Values are mean ± SD over seeds, after 
 | raw+deckz | 0.455 ± 0.001 | 0.667 ± 0.005 | 0.761 ± 0.002 | 0.858 ± 0.007 | 0.906 ± 0.008 |
 | choice+deckz | 0.464 ± 0.001 | 0.671 ± 0.004 | 0.770 ± 0.005 | 0.875 ± 0.006 | 0.927 ± 0.006 |
 | raw+choice+deckz | 0.532 ± 0.001 | 0.764 ± 0.004 | 0.858 ± 0.004 | 0.937 ± 0.005 | 0.969 ± 0.006 |
+| raw+deckz, no own-turn | 0.441 ± 0.000 | 0.648 ± 0.004 | 0.738 ± 0.005 | 0.829 ± 0.005 | 0.881 ± 0.004 |
+| raw+choice+deckz, no own-turn | 0.527 ± 0.000 | 0.757 ± 0.003 | 0.850 ± 0.003 | 0.932 ± 0.006 | 0.964 ± 0.006 |
 
 ## Ablation, within: LDA accuracy (raw+choice+deckz)
 
@@ -193,8 +217,10 @@ Made by `cog_experiments.py`. 10 seeds. Values are mean ± SD over seeds, after 
 | without mana / card cost | 0.598 ± 0.002 | 0.918 ± 0.006 |
 | without card play | 0.578 ± 0.001 | 0.909 ± 0.007 |
 | without board / trades | 0.589 ± 0.001 | 0.912 ± 0.004 |
-| without damage taken / heal | 0.600 ± 0.002 | 0.924 ± 0.005 |
+| without own-turn damage / heal | 0.600 ± 0.002 | 0.924 ± 0.005 |
 | without game length | 0.598 ± 0.002 | 0.926 ± 0.004 |
+| without the 3 own-turn features | 0.598 ± 0.002 | 0.921 ± 0.005 |
+| without the 3 own-turn features and minions killed | 0.594 ± 0.002 | 0.916 ± 0.004 |
 
 ## Ablation, LOAO: LDA accuracy (raw+choice+deckz)
 
@@ -207,8 +233,10 @@ Made by `cog_experiments.py`. 10 seeds. Values are mean ± SD over seeds, after 
 | without mana / card cost | 0.527 ± 0.001 | 0.849 ± 0.004 |
 | without card play | 0.509 ± 0.001 | 0.836 ± 0.003 |
 | without board / trades | 0.515 ± 0.001 | 0.828 ± 0.003 |
-| without damage taken / heal | 0.527 ± 0.001 | 0.855 ± 0.004 |
+| without own-turn damage / heal | 0.527 ± 0.001 | 0.855 ± 0.004 |
 | without game length | 0.518 ± 0.001 | 0.853 ± 0.004 |
+| without the 3 own-turn features | 0.527 ± 0.000 | 0.850 ± 0.003 |
+| without the 3 own-turn features and minions killed | 0.522 ± 0.001 | 0.841 ± 0.004 |
 
 ## Main findings
 
@@ -218,17 +246,23 @@ Made by `cog_experiments.py`. 10 seeds. Values are mean ± SD over seeds, after 
 - KMeans centroids do not transfer well to an unseen deck family (ARI 0.44 at N=50 for the best set).
 - Ablation: on unseen families at N=10, attack target matters most (-0.042), then board/trades (-0.030) and
   attack/face (-0.027). Hero power adds nothing.
+- Without the 3 own-turn features (see Limits), on unseen families at N=10, the best set gets 0.850 instead of 0.858 and
+  raw+deckz gets 0.738 instead of 0.761. The best set without them still beats raw+deckz with them on every held-out
+  family and deck, at every N tested. Also dropping minions killed gives 0.841.
 
 ## Limits
 
 - SD over seeds shows sampling noise only. Differences between decks are larger: see the `fold` column in the CSVs.
 - `deckz` on an unseen deck uses the test games of that deck (no labels), which here hold all 5 styles in equal number.
 - A fingerprint assumes its N games are known to come from one player.
+- Own damage taken, own minions lost and healing (`raw_own_turn_*`) count only what happens on the player's own turns,
+  so damage taken on the opponent's turn is missing. `raw_opp_minions_killed_per_turn` has the same limit. The raw logs
+  no longer exist, so this cannot be recomputed.
 
 ## Missing values
 
 `v2_cross_deck.py` used to average N games before filling missing values, so one missing game made the whole averaged
-feature missing. At N=10 this blanked about 96% of the attack-target values and 50% of `ch_face_pref`. It was fixed on
+feature missing. At N=10 this blanked about 76% of the attack-target values and 36% of `ch_face_pref`. It was fixed on
 2026-12-22 (mean -> nanmean). This script fills first, then averages, so it never had the problem.
 Leave-one-family-out accuracy of `v2_cross_deck.py` at N=10:
 

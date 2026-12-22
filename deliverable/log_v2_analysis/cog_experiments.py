@@ -60,10 +60,16 @@ GROUPS = {
     "card play": ["ch_play_pref", "ch_pass_with_play", "ch_minion_play_pref", "raw_cards_per_turn",
                   "raw_minion_frac", "raw_first_minion_turn"],
     "board / trades": ["raw_board_size_mean", "raw_opp_minions_killed_per_turn",
-                       "raw_my_minions_lost_per_turn"],
-    "damage taken / heal": ["raw_dmg_taken_per_turn", "raw_heal_per_turn"],
+                       "raw_own_turn_minions_lost_per_turn"],
+    "own-turn damage / heal": ["raw_own_turn_dmg_taken_per_turn", "raw_own_turn_heal_per_turn"],
     "game length": ["raw_n_turns", "raw_n_decisions", "raw_deck_count_end"],
 }
+
+# These see only the player's own turns: damage taken, minions lost and healing during the opponent's turn
+# are not counted (v2_features.py reads P1's decision records only). A fix needs the raw logs.
+OWN_TURN = ["raw_own_turn_dmg_taken_per_turn", "raw_own_turn_minions_lost_per_turn", "raw_own_turn_heal_per_turn"]
+# Same limit: enemy minions that die during the opponent's turn are not counted.
+KILLS = ["raw_opp_minions_killed_per_turn"]
 
 df = pd.read_csv(os.path.join(OUT, "features.csv")).dropna(subset=["style", "deck"]).reset_index(drop=True)
 RAW = [c for c in df.columns if c.startswith("raw_")]
@@ -83,11 +89,13 @@ SETS = {                               # name -> (columns, per-deck z-score?)
     "raw+deckz": (RAW, True),
     "choice+deckz": (CH, True),
     "raw+choice+deckz": (RAW + CH, True),
+    "raw+deckz, no own-turn": ([c for c in RAW if c not in OWN_TURN], True),
+    "raw+choice+deckz, no own-turn": ([c for c in RAW + CH if c not in OWN_TURN], True),
 }
 
 
 def prep(cols, deckz, tr, te):
-    A, B = df.loc[tr, cols].to_numpy(float), df.loc[te, cols].to_numpy(float)
+    A, B = df.loc[tr, cols].to_numpy(float, copy=True), df.loc[te, cols].to_numpy(float, copy=True)
     if deckz:
         A0 = A.copy()
         for d in np.unique(DECK[tr]):
@@ -192,17 +200,23 @@ NOTES = """
 - KMeans centroids do not transfer well to an unseen deck family (ARI 0.44 at N=50 for the best set).
 - Ablation: on unseen families at N=10, attack target matters most (-0.042), then board/trades (-0.030) and
   attack/face (-0.027). Hero power adds nothing.
+- Without the 3 own-turn features (see Limits), on unseen families at N=10, the best set gets 0.850 instead of 0.858 and
+  raw+deckz gets 0.738 instead of 0.761. The best set without them still beats raw+deckz with them on every held-out
+  family and deck, at every N tested. Also dropping minions killed gives 0.841.
 
 ## Limits
 
 - SD over seeds shows sampling noise only. Differences between decks are larger: see the `fold` column in the CSVs.
 - `deckz` on an unseen deck uses the test games of that deck (no labels), which here hold all 5 styles in equal number.
 - A fingerprint assumes its N games are known to come from one player.
+- Own damage taken, own minions lost and healing (`raw_own_turn_*`) count only what happens on the player's own turns,
+  so damage taken on the opponent's turn is missing. `raw_opp_minions_killed_per_turn` has the same limit. The raw logs
+  no longer exist, so this cannot be recomputed.
 
 ## Missing values
 
 `v2_cross_deck.py` used to average N games before filling missing values, so one missing game made the whole averaged
-feature missing. At N=10 this blanked about 96% of the attack-target values and 50% of `ch_face_pref`. It was fixed on
+feature missing. At N=10 this blanked about 76% of the attack-target values and 36% of `ch_face_pref`. It was fixed on
 2026-12-22 (mean -> nanmean). This script fills first, then averages, so it never had the problem.
 Leave-one-family-out accuracy of `v2_cross_deck.py` at N=10:
 
@@ -228,6 +242,8 @@ def main():
 
     abl = {"all features": full}
     abl.update({f"without {g}": [c for c in full if c not in cs] for g, cs in GROUPS.items()})
+    abl["without the 3 own-turn features"] = [c for c in full if c not in OWN_TURN]
+    abl["without the 3 own-turn features and minions killed"] = [c for c in full if c not in OWN_TURN + KILLS]
     jobs = [(p, s, n, c, True, (1, 10), False) for p in ("within", "LOAO") for s in seeds for n, c in abl.items()]
     ab = pd.DataFrame(sum(Parallel(-1)(delayed(run)(*j) for j in jobs), []))
     ab.to_csv(os.path.join(OUT, "cog_ablation.csv"), index=False)

@@ -10,7 +10,7 @@ Hearthstone `Power.log` format) using only:
                  produced by `powerlog_features.py` -> out/features.csv
     unsupervised KMeans, k = 5
     supervised   LinearDiscriminantAnalysis
-    metric       adjusted Rand index (ARI), chance = 0.20 for 5 equiprobable styles
+    metric       adjusted Rand index (ARI), chance = 0, perfect = 1
 
 Protocols: within-deck, cross-deck **LODO** (leave-one-deck-out, 9 folds) and
 cross-archetype **LOAO** (leave-one-deck-family-out, 4 folds).
@@ -127,7 +127,7 @@ pd.set_option("display.width", 200)
 
 STYLE_ORDER  = ["aggro", "control", "fatigue", "midrange", "ramp"]
 STYLE_COLORS = dict(zip(STYLE_ORDER, ["#d62728", "#1f77b4", "#9467bd", "#2ca02c", "#ff7f0e"]))
-CHANCE = 0.20  # reference line shared with the log_v2 notebooks (5 equiprobable styles)
+CHANCE = 0.0  # expected ARI of a random grouping (0.20 is chance for accuracy, not for ARI)
 
 df = pd.read_csv(FEATURES_CSV)
 df = df.dropna(subset=["style", "deck"]).copy()
@@ -150,7 +150,7 @@ def kind_of(col):
         return "clip01"
     return "kde"
 
-print(f"models: unsupervised = KMeans(k=5)   supervised = LDA   metric = ARI (chance line = 0.20)")
+print(f"models: unsupervised = KMeans(k=5)   supervised = LDA   metric = ARI (chance = 0)")
 print(f"features.csv: {df.shape}  |  {len(FEATURES)} simple statistics")
 print(f"decks ({len(DECKS)}): {DECKS}")
 print(f"families ({len(FAMILIES)}): {FAMILIES}")
@@ -303,7 +303,7 @@ T = TSNE(n_components=2, init="pca", perplexity=40, random_state=0).fit_transfor
 km_lab = KMeans(K, n_init=10, random_state=0).fit_predict(X)
 ari_km = adjusted_rand_score(y, km_lab)
 print("Per-game unsupervised clustering vs the 5 true styles (all 9 decks pooled)")
-print(f"  KMeans(k=5): ARI = {ari_km:.3f}   (chance line 0.20, perfect = 1.00)")
+print(f"  KMeans(k=5): ARI = {ari_km:.3f}   (chance = 0, perfect = 1.00)")
 
 fig, ax = plt.subplots(1, 3, figsize=(19, 5.4))
 for st in STYLE_ORDER:
@@ -464,7 +464,7 @@ ax.bar(xs - w/2, within_df["LDA ARI (5-fold)"], w, label="LDA (5-fold CV)", colo
 ax.bar(xs + w/2, within_df["KMeans ARI (k=5)"], w, label="KMeans (k=5)", color="#34495e")
 ax.axhline(CHANCE, color="crimson", ls="--", lw=1.2, label="chance")
 ax.set_xticks(xs); ax.set_xticklabels(within_df.index, rotation=35, ha="right", fontsize=8)
-ax.set_ylabel("ARI"); ax.set_title("SS 7  Within-deck ARI, per deck (5 styles, chance line 0.20)")
+ax.set_ylabel("ARI"); ax.set_title("SS 7  Within-deck ARI, per deck (5 styles, chance = 0)")
 ax.legend(); fig.tight_layout(); plt.show()
 print(f"mean within-deck ARI:  LDA {within_df['LDA ARI (5-fold)'].mean():.3f}   "
       f"KMeans {within_df['KMeans ARI (k=5)'].mean():.3f}")
@@ -516,7 +516,7 @@ headline = pd.DataFrame({
     "cross-family LOAO (4)": [loao["LDA ARI"].mean(), loao["KMeans ARI (fit on train)"].mean(),
                               loao["KMeans ARI (fit on held-out)"].mean()],
 }, index=["LDA", "KMeans (fit on train)", "KMeans (fit on held-out)"])
-print("\\nHeadline mean ARI at N = 1, a single game (chance line 0.20):")
+print("\\nHeadline mean ARI at N = 1, a single game (chance = 0):")
 display(headline.round(3))
 
 # ---- the same three protocols swept over N, the games pooled per fingerprint ----
@@ -565,7 +565,7 @@ curves = pd.DataFrame({"within-deck (9)":       curve_within,
                        "cross-deck LODO (9)":   curve_lodo,
                        "cross-family LOAO (4)": curve_loao})
 curves.index.name = "N games pooled"
-print("\\nLDA ARI on N-game fingerprints (chance line 0.20):")
+print("\\nLDA ARI on N-game fingerprints (chance = 0):")
 display(curves.round(3))
 
 fig, ax = plt.subplots(1, 2, figsize=(16, 4.8))
@@ -672,14 +672,14 @@ final = pd.DataFrame({
             curve_lodo.loc[100], curve_loao.loc[100]],
 })
 display(final.style.format({"ARI": "{:.3f}"}).background_gradient(cmap="rocket_r", subset=["ARI"])
-        .set_caption("log_power - every headline number, all ARI, chance line 0.20, perfect = 1.000"))
+        .set_caption("log_power - every headline number, all ARI, chance = 0, perfect = 1.000"))
 
 fig, ax = plt.subplots(figsize=(10, 5.2))
 lab = final["protocol"] + "\\n" + final["model"]
 colors = ["#34495e" if "KMeans" in m else "#c0392b" for m in final["model"]]
 ax.barh(range(len(final))[::-1], final["ARI"], color=colors)
 ax.set_yticks(range(len(final))[::-1]); ax.set_yticklabels(lab, fontsize=7)
-ax.axvline(CHANCE, color="crimson", ls="--", lw=1.2); ax.set_xlabel("ARI"); ax.set_xlim(0, 1)
+ax.axvline(CHANCE, color="crimson", ls="--", lw=1.2); ax.set_xlabel("ARI"); ax.set_xlim(-0.02, 1)
 ax.set_title("log_power - ARI by protocol   (red = LDA supervised, dark = KMeans unsupervised)")
 fig.tight_layout(); plt.show()
 '''
@@ -689,13 +689,13 @@ fig.tight_layout(); plt.show()
 # feature set or the dataset changes.
 CONCLUSION = """## 12 - Reading the results
 
-*(Written from the run above - 40,497 games, 35 statistics. Every number is an ARI against the \
-0.20 chance line.)*
+*(Written from the run above - 40,497 games, 35 statistics. Every number is an ARI: \
+chance = 0, perfect = 1.)*
 
 **1. One game tells you very little (SS 5, 5b).** Unsupervised KMeans on single games, pooled over 9 \
-decks and random opponents, lands at **ARI 0.038** - effectively the floor, far under the 0.20 line. \
-The supervised LDA gets **0.118**: still below the line, but its 41.1% accuracy is double the 20% \
-baseline, so the signal is genuinely there and merely buried under per-game variance. The gap between \
+decks and random opponents, lands at **ARI 0.038** - just above chance (0). \
+The supervised LDA gets **0.118**: low, but above chance, and its 41.1% accuracy is double the 20% \
+accuracy baseline, so the signal is genuinely there and merely buried under per-game variance. The gap between \
 the two is what labels buy you at the single-game level.
 
 **2. Aggregation is what separates the styles (SS 6).** Pooling games into fingerprints moves both \
@@ -711,10 +711,10 @@ over games, and with decks pooled ~50 games is enough to recover it almost perfe
 | cross-deck LODO (mean of 9) | **0.127** | 0.050 | 0.088 |
 | cross-family LOAO (mean of 4) | **0.118** | 0.039 | 0.050 |
 
-Holding the deck constant, the per-game LDA reaches 0.221 - **the only single-game protocol in the \
-notebook that clears the 0.20 line**, and only just (best `MurlocDruid` 0.285, worst \
-`AggroPirateWarrior` 0.158). Moving to an unseen deck costs **43% of that** (0.221 -> 0.127) and drops \
-back under the line. **LOAO is barely worse than LODO** (0.118 vs 0.127) - but read that against the \
+Holding the deck constant, the per-game LDA reaches 0.221 - **the best single-game \
+result in the notebook** (best `MurlocDruid` 0.285, worst \
+`AggroPirateWarrior` 0.158). Moving to an unseen deck costs **43% of that** (0.221 -> 0.127). \
+**LOAO is barely worse than LODO** (0.118 vs 0.127) - but read that against the \
 deck-composition note in SS 8-9: the 9 decks are 9 different classes sharing ~2% of their cards, so \
 LODO already removes essentially the whole card pool of the held-out deck and LOAO has little left to \
 take away. The near-equality is a property of this deck matrix, not evidence that the leak is \
@@ -736,15 +736,15 @@ the wrong coordinates.
 **6. Deck-normalisation recovers a real but partial share (SS 10).** Re-expressing each statistic as \
 a deviation from the same-deck average player lifts LDA LODO **0.127 -> 0.156** and LOAO \
 **0.118 -> 0.147**, and KMeans LODO **0.050 -> 0.071**, LOAO **0.039 -> 0.069** - a real gain, but \
-none of it reaches the 0.20 line. So part of the gap is a pure per-deck offset that a z-score removes, \
+still below the within-deck LDA (0.221). So part of the gap is a pure per-deck offset that a z-score removes, \
 and most of it is not. SS 3b shows why: the top-F statistics do not merely shift between decks, their \
 style ordering **crosses**.
 
 ### What this means for the dataset
 
 Simple `Power.log` statistics carry real play-style signal, but they carry deck identity at least as \
-strongly, and **at the single-game level only the within-deck LDA clears the 0.20 reference line at \
-all** - `f_avg_card_cost`, `f_face_dmg_per_turn` and `f_deck_left_end` report what the *deck* hands \
+strongly, and **at the single-game level an unseen deck keeps only about half of the within-deck \
+LDA score** - `f_avg_card_cost`, `f_face_dmg_per_turn` and `f_deck_left_end` report what the *deck* hands \
 the player as much as what the player chose. That reproduces the deck-entanglement conclusion of the \
 `log_v2` study on the realistic, client-shaped log format, and it does so under a harder constraint: \
 because a real log records only the action taken and never the legal options it was chosen from, the \
@@ -775,11 +775,9 @@ def build():
            "`style` / `deck` come from each cell's `summary.csv` and are joined on the file name.\n\n"
            "> **Models & metric.** Unsupervised = **KMeans with k = 5**. Supervised = **Linear "
            "Discriminant Analysis**. Everything is scored with the **adjusted Rand index (ARI)**, so "
-           "clustering and classification sit on one scale where **1.000 = perfect**. Every plot draws "
-           "the **0.20 chance line** used throughout this study - random guessing among 5 equiprobable "
-           "styles - so the numbers here are directly comparable with the `log_v2` notebooks. (ARI's "
-           "own null expectation is 0, so a score between 0 and 0.20 is still above ARI-chance; 0.20 is "
-           "the shared *reference* bar, not the floor.) PCA / t-SNE / LDA projections are for plotting "
+           "clustering and classification sit on one scale where **1.000 = perfect** and **0 = chance** (the "
+           "line drawn on the ARI plots). The 0.20 chance level of 5 equal styles applies to accuracy and "
+           "recall, not to ARI. PCA / t-SNE / LDA projections are for plotting "
            "only. Per-style breakdowns are reported as **recall**, because ARI scores a whole partition "
            "and has no per-class decomposition.\n\n"
            "> **Protocols.** SS 5-6 pool all decks. SS 7 is **within-deck** (fit and score inside one "
@@ -913,7 +911,7 @@ def build():
         code(C_DECKZ),
 
         md("## 11 - Summary\n\n"
-           "Every headline number from the notebook on one ARI scale (chance line 0.20, perfect = 1.000)."),
+           "Every headline number from the notebook on one ARI scale (chance = 0, perfect = 1.000)."),
         code(C_SUMMARY),
 
         md(CONCLUSION),

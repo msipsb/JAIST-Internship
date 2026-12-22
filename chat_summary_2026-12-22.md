@@ -4,11 +4,13 @@
 
 **Goal:** a full paper for IEEE CoG 2027. Due March 1, 2027, 8 pages with references, double-blind.
 
-**Where the work is:** branch `claude/wonderful-ride-u9lxin`, pull request #1. It is not in `main` until that is merged.
+**Scope:** the paper claims AI agent styles only. Human players are future work.
+
+**Where the work is:** in `main` (pull request #1 is merged).
 
 **Main claim to use:** agent style can be read on a deck the model has never seen. With 10 games averaged and an unseen
 deck family, `raw+choice+deckz` gets 0.858 ± 0.004 accuracy, against 0.761 ± 0.002 for the old method (chance 0.20).
-It wins on every held-out deck and family.
+It wins on every held-out deck and family. Without the 3 own-turn features it still gets 0.850.
 
 ### Done
 
@@ -16,12 +18,13 @@ It wins on every held-out deck and family.
 - [x] Step 2: simple baselines. Win + game length alone reach ARI 0.68 at N=120, so 0.99 alone is weak evidence
 - [x] Step 3: remove one feature group at a time. Attack target matters most, hero power adds nothing
 - [x] Fixed a missing-value bug in `v2_cross_deck.py`, then updated its results, figures, READMEs and notebook
+- [x] Renamed 3 raw features to `raw_own_turn_*`, because they count only the player's own turns, and tested without them
+- [x] The ARI plots now draw chance at 0
 
 ### To do
 
 - [ ] Step 4: new deck with style labels hidden and the number of styles unknown
-- [ ] Step 5 (optional, hard): human games
-- [ ] The `three_blocks` and `log_power` notebooks still draw "chance = 0.20" for ARI. ARI chance is about 0. Fix before using those figures
+- Step 5 (human games) is future work, not part of this paper
 - [ ] Check CoG fees and rules on the official site
 - [ ] Decide whether to make the repo private (it is public, and CoG is double-blind)
 - [ ] Write the paper
@@ -42,7 +45,7 @@ It wins on every held-out deck and family.
 
 **Data used:** `deliverable/log_v2_analysis/out/features.csv` (40,492 games, 5 styles, 9 decks). 32 features: raw + choice-based.
 
-**Not checked:** the simulator and the log reading, because the raw logs are not in the repo.
+**Not checked:** the simulator and the log reading, because the raw logs no longer exist.
 
 **Method:** split games 50/50 into train and test, scale using the train half only, then average separate groups of N games (no game used twice). LDA learns from the train half. KMeans (k=5) clusters the test half.
 
@@ -105,8 +108,4 @@ Your needs: a low fee is OK, conference or journal, no fixed date.
 | 5. Test on human games | No, but it needs new human game logs |
 
 - Real Hearthstone logs do not show all legal options, so the choice-based features cannot be built for step 5. Use the simpler statistics from the `log_power` study.
-- Raw logs are needed only to add a new feature or to check the log reading. The README estimates 10-15 hours to simulate the `log_v2` games again.
-
-## 5. Open question
-
-- [ ] Are the raw logs still on your laptop?
+- The raw logs no longer exist. They would be needed only to add a new feature or to check the log reading. The README estimates 10-15 hours to simulate the `log_v2` games again.
