@@ -10,9 +10,9 @@ raw_n_turns,raw,0.9509789483645196
 raw_mana_spent,raw,0.949403987380393
 ch_minion_play_pref,choice,0.9232621349534901
 ch_target_hp_pct,choice,0.9186759664103565
-raw_my_minions_lost_per_turn,raw,0.9151522714332404
+raw_own_turn_minions_lost_per_turn,raw,0.9151522714332404
 ch_target_atk_pct,choice,0.8853298567101668
-raw_dmg_taken_per_turn,raw,0.884462178323883
+raw_own_turn_dmg_taken_per_turn,raw,0.884462178323883
 raw_attacks_per_turn,raw,0.8589784006710937
 raw_mana_spent_per_turn,raw,0.8304260586213892
 raw_cards_per_turn,raw,0.7096755140058532
@@ -28,6 +28,6 @@ raw_face_dmg_per_turn,raw,0.41236601587835403
 raw_mana_floated_per_turn,raw,0.25864696740077214
 ch_pass_with_play,choice,0.20751046688629948
 ch_hp_over_play,choice,0.15288300714570843
-raw_heal_per_turn,raw,0.05690250943122506
+raw_own_turn_heal_per_turn,raw,0.05690250943122506
 ch_heropower_pref,choice,0.04305121996626964
 raw_hero_power_per_turn,raw,0.04190794508963357

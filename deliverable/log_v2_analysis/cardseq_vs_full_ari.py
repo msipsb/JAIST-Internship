@@ -48,12 +48,12 @@ REPS = 150
 # every V1-V4 absolute engine metric (the "old full features")
 RAW = [
     "raw_n_turns", "raw_n_decisions", "raw_face_dmg_per_turn",
-    "raw_dmg_taken_per_turn", "raw_heal_per_turn", "raw_face_attack_ratio",
+    "raw_own_turn_dmg_taken_per_turn", "raw_own_turn_heal_per_turn", "raw_face_attack_ratio",
     "raw_attacks_per_turn", "raw_cards_per_turn", "raw_avg_card_cost",
     "raw_max_card_cost", "raw_minion_frac", "raw_mana_spent",
     "raw_mana_spent_per_turn", "raw_mana_floated_per_turn",
     "raw_hero_power_per_turn", "raw_board_size_mean",
-    "raw_opp_minions_killed_per_turn", "raw_my_minions_lost_per_turn",
+    "raw_opp_minions_killed_per_turn", "raw_own_turn_minions_lost_per_turn",
     "raw_first_minion_turn", "raw_deck_count_end",
 ]
 # the choice-relative block, same definition v2_cross_deck.py models:

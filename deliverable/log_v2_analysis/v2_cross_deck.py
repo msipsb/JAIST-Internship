@@ -13,9 +13,9 @@ Feature sets compared on identical folds:
 The OLD BASELINE is deliberately given an advantage: its per-deck z-score is fit
 on the TEST deck's own games (that is what "distance from that deck's average
 player" means, and it is what the earlier reports did). It therefore sees test
-deck statistics at fit time. The choice-relative set needs no such adaptation --
-it is deck-normalized by construction. Beating a transductive baseline with an
-inductive model is the stronger claim.
+deck statistics at fit time. "choice" alone needs no such adaptation, but the
+"+deckz" sets do, including the best one (raw+choice+deckz): it is transductive
+too, so its win over the old baseline is a like-for-like comparison.
 
 Splits:
   LOAO  leave-one-deck-ARCHETYPE-out (headline) -- holds out a whole family, so

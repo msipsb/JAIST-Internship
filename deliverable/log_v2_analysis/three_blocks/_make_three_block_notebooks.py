@@ -18,7 +18,7 @@ time.
 Model policy (uniform across all three notebooks and every section):
     * unsupervised  -> KMeans only
     * supervised    -> LinearDiscriminantAnalysis only
-    * evaluation    -> adjusted Rand index (ARI), chance line drawn at 0.20
+    * evaluation    -> adjusted Rand index (ARI), whose chance level is 0 (perfect = 1)
 Per-style breakdowns are still reported as recall (ARI has no per-class
 decomposition) and confusion matrices are kept as *where-the-errors-go* displays,
 but every headline/overall number in these notebooks is an ARI.
@@ -37,11 +37,11 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 
 # ---- ordered column lists (must match features.csv / v2_features.py) --------
 RAW_COLS = [
-    "raw_n_turns", "raw_n_decisions", "raw_face_dmg_per_turn", "raw_dmg_taken_per_turn",
-    "raw_heal_per_turn", "raw_face_attack_ratio", "raw_attacks_per_turn", "raw_cards_per_turn",
+    "raw_n_turns", "raw_n_decisions", "raw_face_dmg_per_turn", "raw_own_turn_dmg_taken_per_turn",
+    "raw_own_turn_heal_per_turn", "raw_face_attack_ratio", "raw_attacks_per_turn", "raw_cards_per_turn",
     "raw_avg_card_cost", "raw_max_card_cost", "raw_minion_frac", "raw_mana_spent",
     "raw_mana_spent_per_turn", "raw_mana_floated_per_turn", "raw_hero_power_per_turn",
-    "raw_board_size_mean", "raw_opp_minions_killed_per_turn", "raw_my_minions_lost_per_turn",
+    "raw_board_size_mean", "raw_opp_minions_killed_per_turn", "raw_own_turn_minions_lost_per_turn",
     "raw_first_minion_turn", "raw_deck_count_end",
 ]
 CH_ALL_COLS = [
@@ -57,8 +57,8 @@ DEFS = {
     "raw_n_turns": ("game length", "number of P1 turns played"),
     "raw_n_decisions": ("activity", "number of P1 decision points"),
     "raw_face_dmg_per_turn": ("life pressure / aggro", "damage dealt to the enemy hero, per P1 turn"),
-    "raw_dmg_taken_per_turn": ("damage absorbed", "damage taken on P1's hero, per turn"),
-    "raw_heal_per_turn": ("sustain", "self-healing on P1's hero, per turn"),
+    "raw_own_turn_dmg_taken_per_turn": ("damage absorbed", "damage P1's hero takes during P1's OWN turns only, per P1 turn (damage in the opponent's turn is not counted)"),
+    "raw_own_turn_heal_per_turn": ("sustain", "healing on P1's hero during P1's OWN turns only, per P1 turn"),
     "raw_face_attack_ratio": ("aggression direction", "face attacks / all P1 attacks"),
     "raw_attacks_per_turn": ("aggression intensity", "total P1 attacks / turns"),
     "raw_cards_per_turn": ("tempo", "cards P1 played / turns"),
@@ -70,8 +70,8 @@ DEFS = {
     "raw_mana_floated_per_turn": ("greed / inefficiency", "unspent mana left at end of turn, per turn"),
     "raw_hero_power_per_turn": ("hero-power tempo", "hero-power uses / turns"),
     "raw_board_size_mean": ("board presence", "mean count of P1 minions in play at decisions"),
-    "raw_opp_minions_killed_per_turn": ("removal / trading", "enemy minions sent to graveyard, per turn"),
-    "raw_my_minions_lost_per_turn": ("attrition", "own minions lost, per turn"),
+    "raw_opp_minions_killed_per_turn": ("removal / trading", "enemy minions that die during P1's OWN turns only, per P1 turn"),
+    "raw_own_turn_minions_lost_per_turn": ("attrition", "own minions lost during P1's OWN turns only, per P1 turn (losses in the opponent's turn are not counted)"),
     "raw_first_minion_turn": ("midrange tell", "turn the first P1 minion is played"),
     "raw_deck_count_end": ("fatigue tell", "cards left in P1's deck at game end"),
     # choice-relative -------------------------------------------------------
@@ -166,7 +166,7 @@ CONCLUSION = {
         "## 7 - Conclusion (raw / V1-V4 block)\n\n"
         "* **Per game the 5 styles overlap** (SS 5): the same absolute metrics, pooled over 9 decks "
         "and random opponents, give a near-floor KMeans ARI. The signal is nonetheless real -- "
-        "the supervised LDA sits clearly above the 0.20 chance line (SS 5b), and it **sharpens to near-"
+        "the supervised LDA sits clearly above chance, which is ARI 0 (SS 5b), and it **sharpens to near-"
         "perfect clusters once games are aggregated into fingerprints** (SS 6, SS 8).\n"
         "* **The catch is deck leakage** (SS 9-10): the raw block scores high *within* a deck but its "
         "ARI **collapses toward chance across decks** (LODO/LOAO), because a metric like "
@@ -179,7 +179,7 @@ CONCLUSION = {
         "* The choice block is **deck-normalized by construction**, so its headline result is in "
         "SS 9-10: it is expected to **transfer across decks better than the raw block** (LODO/LOAO "
         "closer to and further above chance), *without* needing the per-deck z-score adaptation the "
-        "raw baseline leans on -- an inductive model beating a transductive one.\n"
+        "raw baseline leans on. (With the z-score added, the choice block is transductive too.)\n"
         "* Within a single deck its ARI may sit a little **below** the raw block (SS 5b) -- it deliberately "
         "throws away the deck-driven magnitude that helps within-deck -- but the fingerprint view "
         "(SS 6, SS 8) still separates the styles once games are pooled.\n"
@@ -274,7 +274,7 @@ def kind_of(col):
     return "kde"
 
 print(f"BLOCK = {BLOCK!r}  ({BLOCK_LABEL})")
-print(f"models: unsupervised = KMeans   supervised = LDA   metric = ARI (chance = 0.20)")
+print(f"models: unsupervised = KMeans   supervised = LDA   metric = ARI (chance = 0)")
 print(f"features.csv: {df.shape}  |  {len(FEATURES)} model features  |  {len(GRID_METRICS)} shown in grids")
 print(f"decks ({len(DECKS)}): {DECKS}")
 print(f"families ({len(FAMILIES)}): {FAMILIES}")
@@ -424,7 +424,7 @@ km_lab = km.labels_
 ari_km = adjusted_rand_score(y, km_lab)
 
 print("Per-game unsupervised clustering vs the 5 true styles (all 9 decks pooled)")
-print(f"  KMeans(k=5): ARI={ari_km:.3f}   (chance = 0.20)")
+print(f"  KMeans(k=5): ARI={ari_km:.3f}   (chance = 0)")
 
 fig, ax = plt.subplots(1, 3, figsize=(19, 5.4))
 for st in STYLE_ORDER:
@@ -449,7 +449,7 @@ from sklearn.metrics import adjusted_rand_score, confusion_matrix
 lda = LinearDiscriminantAnalysis()
 pred = cross_val_predict(lda, X, y, cv=5, n_jobs=-1)
 ari = adjusted_rand_score(y, pred)
-print(f"LDA 5-fold CV ARI: {ari:.3f}   (chance = 0.20)   [{len(FEATURES)} {BLOCK_LABEL}]")
+print(f"LDA 5-fold CV ARI: {ari:.3f}   (chance = 0)   [{len(FEATURES)} {BLOCK_LABEL}]")
 
 fitted = LinearDiscriminantAnalysis(n_components=2).fit(X, y)
 # X is z-scored, so |coef| is directly comparable across features; mean over the 5 one-vs-rest rows
@@ -497,10 +497,10 @@ Lb = LinearDiscriminantAnalysis(n_components=2).fit(Xb, yb).transform(Xb)
 fig, ax = plt.subplots(1, 3, figsize=(19, 5.4))
 _xs = range(len(Ns))
 ax[0].plot(_xs, aris, "o-", color="#34495e", label="KMeans cluster-style ARI")
-ax[0].axhline(0.2, color="gray", ls=":", lw=1, label="chance")
+ax[0].axhline(0, color="gray", ls=":", lw=1, label="chance (ARI 0)")
 ax[0].set_xticks(list(_xs)); ax[0].set_xticklabels(Ns, rotation=45)
 ax[0].set_xlabel("games averaged per fingerprint (N)"); ax[0].set_ylabel("ARI")
-ax[0].set_title("5 KMeans clusters sharpen as games are aggregated"); ax[0].legend(); ax[0].set_ylim(0, 1)
+ax[0].set_title("5 KMeans clusters sharpen as games are aggregated"); ax[0].legend(); ax[0].set_ylim(-0.03, 1.02)
 for st in STYLE_ORDER:
     m = (yb == st); ax[1].scatter(Lb[m, 0], Lb[m, 1], s=14, alpha=.6, color=STYLE_COLORS[st], label=st)
 ax[1].set_title(f"Fingerprint clouds (N=120) - 5 clusters\\nunsupervised KMeans ARI={ari_b:.2f}")
@@ -565,15 +565,16 @@ lda1 = LinearDiscriminantAnalysis().fit(Xtr, ytr)
 p1   = lda1.predict(Xte)
 ari1 = adjusted_rand_score(yte, p1)
 cm1  = confusion_matrix(yte, p1, labels=STYLE_ORDER, normalize="true")
-print(f"\\nSingle-game ARI: {ari1:.3f}  (chance 0.20)")
+print(f"\\nSingle-game ARI: {ari1:.3f}  (chance 0)")
 
 fig, ax = plt.subplots(1, 3, figsize=(19, 5.3))
 _xs = range(len(acc.index))
 for s in STYLE_ORDER:
     ax[0].plot(_xs, acc[s], "o-", color=STYLE_COLORS[s], label=f"{s} (recall)")
 ax[0].plot(_xs, acc["ARI (LDA)"], "k--", lw=2, label="overall ARI")
-ax[0].axhline(0.2, color="gray", ls=":", lw=1); ax[0].axhline(0.9, color="green", ls=":", lw=1)
-ax[0].set_xticks(list(_xs)); ax[0].set_xticklabels(acc.index, rotation=45); ax[0].set_ylim(0, 1.02)
+ax[0].axhline(0, color="black", ls=":", lw=1, label="chance for ARI (0)")
+ax[0].axhline(0.2, color="gray", ls=":", lw=1, label="chance for recall (0.20)"); ax[0].axhline(0.9, color="green", ls=":", lw=1)
+ax[0].set_xticks(list(_xs)); ax[0].set_xticklabels(acc.index, rotation=45); ax[0].set_ylim(-0.03, 1.02)
 ax[0].set_xlabel("games averaged per fingerprint (N)"); ax[0].set_ylabel("held-out score")
 ax[0].set_title("Q1 - ARI vs #games (+ per-style recall)"); ax[0].legend(fontsize=8)
 hm = acc[STYLE_ORDER].T
@@ -703,7 +704,7 @@ curves = pd.DataFrame({"LDA within-deck (9)":       curve_within,
                        "KM cross-deck LODO (9)":    curve_lodo_km,
                        "KM cross-family LOAO (4)":  curve_loao_km})
 curves.index.name = "N games pooled"
-print(f"[{BLOCK_LABEL}]  LDA and KMeans on N-game fingerprints, scored by ARI   chance = 0.20")
+print(f"[{BLOCK_LABEL}]  LDA and KMeans on N-game fingerprints, scored by ARI   chance = 0")
 display(curves.round(3))
 
 fig, ax = plt.subplots(2, 2, figsize=(17, 10.5))
@@ -714,8 +715,8 @@ def _curve_panel(a, cw, cl, cf, model):
     a.plot(xs, cl.values, "s--", color="#fdae6b", label="cross-deck LODO (mean of 9)")
     a.plot(xs, cf.values, "^-.", color="#e6550d", label="cross-family LOAO (mean of 4)")
     a.axhline(0.9, color="green", ls=":", lw=1, label="ARI 0.9")
-    a.axhline(0.20, color="crimson", ls="--", lw=1.2, label="chance")
-    a.set_xticks(list(xs)); a.set_xticklabels(NS_CROSS, rotation=90, fontsize=7); a.set_ylim(0, 1.02)
+    a.axhline(0, color="crimson", ls="--", lw=1.2, label="chance (ARI 0)")
+    a.set_xticks(list(xs)); a.set_xticklabels(NS_CROSS, rotation=90, fontsize=7); a.set_ylim(-0.03, 1.02)
     a.set_xlabel("games pooled into one fingerprint (N)"); a.set_ylabel(f"ARI ({model})")
     a.set_title(f"{model} - within vs cross-deck vs cross-family", fontsize=11)
     a.legend(fontsize=8, loc="lower right", framealpha=0.9)   # both panels are empty down there
@@ -746,7 +747,7 @@ fig, ax = plt.subplots(figsize=(9, 4.5))
 xs = range(len(curve_lodo.index))
 ax.plot(xs, curve_lodo.values, "o-", label="cross-deck LODO (mean of 9)")
 ax.plot(xs, curve_loao.values, "s--", label="cross-family LOAO (mean of 4)")
-ax.axhline(0.9, color="g", ls=":", lw=1, label="ARI 0.9"); ax.axhline(0.2, color="k", ls=":", lw=1, label="chance")
+ax.axhline(0.9, color="g", ls=":", lw=1, label="ARI 0.9"); ax.axhline(0, color="k", ls=":", lw=1, label="chance (ARI 0)")
 ax.set_xticks(list(xs)); ax.set_xticklabels(curve_lodo.index, rotation=45)
 ax.set_xlabel("games pooled into one cross-deck fingerprint (N)"); ax.set_ylabel("ARI (LDA)")
 ax.set_title(f"Cross-deck aggregate ARI vs games pooled - {BLOCK_LABEL}")
@@ -801,7 +802,7 @@ for a, N in zip(ax.ravel(), [1, 10, 25, 50]):
     a.set_title(f"{'ONE game' if N == 1 else f'{N} games pooled'}  -  ARI = {ari:.3f}")
     a.set_ylabel("true style"); a.set_xlabel("predicted style")
 fig.suptitle(f"Reviewer #1 - Confusion at N = 1, 10, 25, 50 pooled games "
-             f"(held-out LDA, scored by ARI, chance 0.20, {len(FEATURES)} {BLOCK_LABEL})", fontsize=13)
+             f"(held-out LDA, scored by ARI, chance 0, {len(FEATURES)} {BLOCK_LABEL})", fontsize=13)
 fig.tight_layout(rect=[0, 0, 1, 0.95]); plt.show()
 '''
 
@@ -859,16 +860,16 @@ fig, ax = plt.subplots(1, 2, figsize=(15, 5)); xs = range(len(Ns))
 for s in STYLE_ORDER:
     ax[0].plot(xs, ari_lda_ps[s], "o-", color=STYLE_COLORS[s], label=f"{s} (ARI)", alpha=.85)
 ax[0].plot(xs, ari_lda, "k--", lw=2, label="overall ARI")
-ax[0].axhline(0.9, color="green", ls=":", lw=1); ax[0].axhline(0.2, color="gray", ls=":", lw=1)
-ax[0].set_xticks(list(xs)); ax[0].set_xticklabels(Ns, rotation=45); ax[0].set_ylim(0, 1.02)
+ax[0].axhline(0.9, color="green", ls=":", lw=1); ax[0].axhline(0, color="gray", ls=":", lw=1, label="chance (ARI 0)")
+ax[0].set_xticks(list(xs)); ax[0].set_xticklabels(Ns, rotation=45); ax[0].set_ylim(-0.03, 1.02)
 ax[0].set_xlabel("games pooled per fingerprint (N)"); ax[0].set_ylabel("ARI")
 ax[0].set_title("Supervised (LDA): ARI vs N (+ per-style one-vs-rest ARI)"); ax[0].legend(fontsize=8)
 
 for s in STYLE_ORDER:
     ax[1].plot(xs, ari_km_ps[s], "o-", color=STYLE_COLORS[s], label=f"{s} (ARI)", alpha=.85)
 ax[1].plot(xs, ari_km, "k--", lw=2, label="overall ARI")
-ax[1].axhline(0.9, color="green", ls=":", lw=1); ax[1].axhline(0.2, color="gray", ls=":", lw=1)
-ax[1].set_xticks(list(xs)); ax[1].set_xticklabels(Ns, rotation=45); ax[1].set_ylim(0, 1.02)
+ax[1].axhline(0.9, color="green", ls=":", lw=1); ax[1].axhline(0, color="gray", ls=":", lw=1, label="chance (ARI 0)")
+ax[1].set_xticks(list(xs)); ax[1].set_xticklabels(Ns, rotation=45); ax[1].set_ylim(-0.03, 1.02)
 ax[1].set_xlabel("games pooled per fingerprint (N)"); ax[1].set_ylabel("ARI")
 ax[1].set_title("Unsupervised (KMeans): ARI vs N (+ per-style one-vs-rest ARI, Hungarian-matched)"); ax[1].legend(fontsize=8)
 fig.suptitle(f"Reviewer #2 - ARI as N increases, LDA & KMeans ({len(FEATURES)} {BLOCK_LABEL})", fontsize=13)
@@ -897,7 +898,7 @@ dz_lda,  dz_km  = cross_agg_curve(df_dz, FEATURES, "deck_family", reps=250)
 rev3 = pd.DataFrame({"LDA raw": raw_lda, "LDA deck-normalised": dz_lda,
                      "KM raw":  raw_km,  "KM deck-normalised":  dz_km})
 rev3.index.name = "N games pooled"
-print(f"[{BLOCK_LABEL}]  cross-family LOAO ARI (mean of 4), raw vs deck-normalised   chance = 0.20")
+print(f"[{BLOCK_LABEL}]  cross-family LOAO ARI (mean of 4), raw vs deck-normalised   chance = 0")
 display(rev3.round(3))
 print("gain from deck-normalisation at N=1 / 25 / 150 -- "
       f"LDA {(dz_lda - raw_lda).reindex([1, 25, 150]).round(3).tolist()}, "
@@ -910,8 +911,8 @@ for a, cr, cd, model in [(ax[0], raw_lda, dz_lda, "LDA (supervised)"),
     a.plot(xs, cr.values, "o-",  color="#3182bd", label="raw")
     a.plot(xs, cd.values, "s--", color="#e6550d", label="deck-normalised")
     a.axhline(0.9,  color="green",   ls=":",  lw=1,   label="ARI 0.9")
-    a.axhline(0.20, color="crimson", ls="--", lw=1.2, label="chance")
-    a.set_xticks(list(xs)); a.set_xticklabels(NS_CROSS, rotation=90, fontsize=7); a.set_ylim(0, 1.02)
+    a.axhline(0, color="crimson", ls="--", lw=1.2, label="chance (ARI 0)")
+    a.set_xticks(list(xs)); a.set_xticklabels(NS_CROSS, rotation=90, fontsize=7); a.set_ylim(-0.03, 1.02)
     a.set_xlabel("games pooled per fingerprint (N)")
     a.set_title(f"{model} - cross-family LOAO: raw vs deck-normalised", fontsize=11)
     a.legend(fontsize=8, loc="lower right", framealpha=0.9)
@@ -967,7 +968,7 @@ def build(block):
            "> **Models & metric (uniform everywhere).** Every **unsupervised** step is **KMeans**, every "
            "**supervised** step is **Linear Discriminant Analysis (LDA)**, and everything is scored with "
            "the **adjusted Rand index (ARI)** - so clustering and classification are read on one common "
-           "scale where the **0.20 chance line** (5 equiprobable styles) is drawn for reference and a "
+           "scale where **chance = 0** (dashed or dotted line) and a "
            "perfect answer = 1.000. PCA / t-SNE / LDA projections "
            "are used only for plotting. Per-style breakdowns are reported as **recall** (ARI has no "
            "per-class decomposition), and confusion matrices are kept as *where-the-errors-go* displays.\n\n"
@@ -1017,12 +1018,12 @@ def build(block):
         md("## 5 - Per-game projection & clustering - the honest baseline\n\n"
            "Project the per-game points to 2-D (**PCA**, **t-SNE**) coloured by true style, then run "
            "**unsupervised KMeans** with `k=5` and score the clusters against the true styles with "
-           "**ARI** (chance line 0.20). Expectation: at the **single-game** level, pooled over 9 decks and "
+           "**ARI** (chance = 0). Expectation: at the **single-game** level, pooled over 9 decks and "
            "random opponents, the clouds **overlap**, so ARI sits near the floor."),
         code(C_CLUSTER),
         md("### 5b - Are the styles distinguishable *at all*? (supervised check)\n\n"
            "Fit a **supervised LDA** (5-fold cross-validated predictions) and score the same way, with "
-           "**ARI**. An ARI clearly above the chance line means the per-game signal is real, only noisy. Because `X` is "
+           "**ARI**. An ARI clearly above 0 means the per-game signal is real, only noisy. Because `X` is "
            "z-scored, the LDA coefficients are comparable across features: the bar chart ranks them by "
            "**mean |coefficient| over the 5 classes**, the LDA analogue of a feature-importance plot."),
         code(C_SUPERVISED),
@@ -1035,7 +1036,7 @@ def build(block):
         md("## 8 - How many games to classify a player?\n\n"
            "A **held-out** version of SS 6: split each style's games 50/50, fit an **LDA** on the train "
            "half only, then classify fingerprints of **N held-out games** and score with **ARI**. "
-           "Q1: how many games are needed (chance line 0.20)? Q2: what does a single unknown game tell "
+           "Q1: how many games are needed (chance = 0)? Q2: what does a single unknown game tell "
            "us (the N=1 confusion)? Per-style curves are **recall**, since ARI is a whole-partition score."),
         code(C_NSWEEP),
         md(MD_CROSS),

@@ -318,11 +318,11 @@ Four feature sets, identical folds:
 | `choice` | the new choice-relative block alone |
 | `raw+choice+deckz` | **the proposal**: both blocks, per-deck z-scored |
 
-One caveat stated plainly: **the old baseline is handed an advantage on purpose.**
-Its per-deck z-score is fitted on the *test* deck's own games — that is what
-"distance from that deck's average player" means, and it is what the earlier reports
-did. So it peeks at test-deck statistics; the choice features never do. Beating it
-anyway is the stronger claim.
+One caveat stated plainly: **every `+deckz` set looks at the held-out deck.**
+The per-deck z-score is fitted on the *test* deck's own games (without labels) —
+that is what "distance from that deck's average player" means. This is true for the
+old baseline and for the proposal, so their comparison is fair, but both need a
+pool of games from the new deck. Only `raw` and `choice` never see that deck.
 """)
 
 code(r'''
@@ -461,8 +461,8 @@ md(r"""
 
 **The deliverable.** A simple LDA on `raw+choice+deckz` transfers to unseen decks at
 **0.849** (10 pooled games) and **0.532** (single game), against **0.762 / 0.455** for
-the old deck-normalization. It wins on all four folds, against a baseline that was
-allowed to peek at test-deck statistics.
+the old deck-normalization. It wins on all four folds, against a baseline that
+uses the same per-deck z-score.
 
 **For RQ3.** At 0.849 on decks never seen in training — well above the 0.20 chance
 floor, and close to the 0.871 you get when a sibling deck *is* in
