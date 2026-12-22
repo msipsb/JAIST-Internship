@@ -23,6 +23,10 @@ It wins on every held-out deck and family. Without the 3 own-turn features it st
 - [x] Step 4: new deck with style labels hidden and the number of styles unknown. With 10 games per player the method finds
   the right number of styles in 88% of runs, and with 25 games in 97%. ARI with all 5 styles is 0.79 and 0.95.
   This needs many players: with 18 per style and 10 games each it is right in 60% of runs, and the trained LDA groups better
+- [x] Other classifiers: the new features beat the old ones with all 7 classifiers (+0.09 to +0.11), and none beats LDA at
+  10 or more games per player. Tables: `deliverable/log_v2_analysis/out/other_classifiers_summary.md`
+- [x] Uneven styles in the new deck: 0.858 needs an even mix. It falls to 0.68 when one style is 60% of the games, and to
+  0.65 with 3 styles. State this in the paper. Tables: `deliverable/log_v2_analysis/out/uneven_styles_summary.md`
 
 ### To do
 
@@ -42,8 +46,8 @@ It wins on every held-out deck and family. Without the 3 own-turn features it st
 | `deliverable/README.md` | Full project description and main results |
 | `deliverable/log_v2_analysis/v2_cross_deck.py` | Earlier evaluation, one seed: 0.849 for the best set. Small difference from 0.858 because the method differs a little |
 
-`log_v2_analysis/` and `deliverable/log_v2_analysis/` hold the same files, except `cog_*` and `new_deck_*` (only in `deliverable`) and two
-`_patch_*.py` helpers. Change both.
+`log_v2_analysis/` and `deliverable/log_v2_analysis/` hold the same files, except `cog_*`, `new_deck_*`, `other_classifiers*` and
+`uneven_styles*` with their files in `out/` (only in `deliverable`) and two `_patch_*.py` helpers. Change both.
 
 ## 1. Result check
 
