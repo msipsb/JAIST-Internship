@@ -84,6 +84,10 @@ comparison with the old baseline is fair because both do this. Only `raw` and
 `choice` never see the test deck, and `choice` alone does not beat the baseline
 at N=10. In use, the z-score needs a pool of games from the new deck with a
 similar mix of styles.
+With an uneven mix the accuracy drops: 0.80 / 0.68 / 0.56 when one style is 40% /
+60% / 80% of the games, and 0.77 / 0.65 / 0.49 / 0.20 with only 4 / 3 / 2 / 1 styles
+(10 seeds, 0.858 with an even mix; `log_v2_analysis/out/uneven_styles_summary.md`).
+Without any scaling the same features get 0.66 for every mix.
 
 **Why it helps.** `ch_face_pref` — *given that both a face attack and a minion
 trade were legal here, did the player go face?* — is the **most cross-deck-stable
