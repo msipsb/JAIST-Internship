@@ -128,7 +128,9 @@ within it. Absolute rates measure what the deck handed you.
   option supply, not the preference within it.
 - **Four `raw_*` features count own-turn events only.** `raw_own_turn_dmg_taken_per_turn`,
   `raw_own_turn_minions_lost_per_turn`, `raw_own_turn_heal_per_turn` and
-  `raw_opp_minions_killed_per_turn` miss what happens in the opponent's turn. For
+  `raw_opp_minions_killed_per_turn` miss what happens in the opponent's turn.
+  `raw_face_dmg_per_turn` uses the same records but loses almost nothing (aggro 2.93
+  here, 2.91 in `log_power`). For
   aggro, damage taken is 0.02 per turn here and 4.33 in `log_power`, which counts
   the full game. A fix needs the raw `log_v2` logs, which no longer exist. The first
   three were renamed on 2026-12-22 (before: `raw_dmg_taken_per_turn`,

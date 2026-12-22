@@ -146,7 +146,8 @@ Style is recoverable, but **only with the deck accounted for**. Choice-relative
 features are the best deck-independent signal found so far and they improve
 cross-deck transfer on every fold — but they supplement deck-normalisation, they
 do not replace it. On a real client log, where choice-relative features are
-impossible, single-game cross-deck inference stays near chance.
+impossible, single-game cross-deck inference is low, but above chance
+(accuracy about 0.40 against 0.20).
 
 ---
 
@@ -280,7 +281,9 @@ runs it.
   `summary.csv`, joined on file name; the `.log` never names the agent.
 * **Four `raw_*` features count own-turn events only.** `raw_own_turn_dmg_taken_per_turn`,
   `raw_own_turn_minions_lost_per_turn`, `raw_own_turn_heal_per_turn` and
-  `raw_opp_minions_killed_per_turn` miss what happens in the opponent's turn. For
+  `raw_opp_minions_killed_per_turn` miss what happens in the opponent's turn.
+  `raw_face_dmg_per_turn` uses the same records but loses almost nothing (aggro 2.93
+  here, 2.91 in `log_power`). For
   aggro, damage taken is 0.02 per turn here and 4.33 in `log_power`, which counts
   the full game. A fix needs the raw `log_v2` logs, which no longer exist. The first
   three were renamed on 2026-12-22 (before: `raw_dmg_taken_per_turn`,

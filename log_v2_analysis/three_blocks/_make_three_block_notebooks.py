@@ -169,7 +169,7 @@ CONCLUSION = {
         "the supervised LDA sits clearly above chance, which is ARI 0 (SS 5b), and it **sharpens to near-"
         "perfect clusters once games are aggregated into fingerprints** (SS 6, SS 8).\n"
         "* **The catch is deck leakage** (SS 9-10): the raw block scores high *within* a deck but its "
-        "ARI **collapses toward chance across decks** (LODO/LOAO), because a metric like "
+        "ARI **drops well below the within-deck score across decks** (LODO/LOAO), because a metric like "
         "`raw_face_dmg_per_turn` mostly reports how aggressive the *deck* is. Per-deck z-scoring "
         "(SS 10 #3) recovers some of it -- that is exactly the *old* deck-normalization baseline.\n"
         "* This notebook is the **reference floor** the choice-relative and combined notebooks are "
@@ -178,7 +178,7 @@ CONCLUSION = {
         "## 7 - Conclusion (choice-relative block)\n\n"
         "* The choice block is **deck-normalized by construction**, so its headline result is in "
         "SS 9-10: it is expected to **transfer across decks better than the raw block** (LODO/LOAO "
-        "closer to and further above chance), *without* needing the per-deck z-score adaptation the "
+        "further above chance), *without* needing the per-deck z-score adaptation the "
         "raw baseline leans on. (With the z-score added, the choice block is transductive too.)\n"
         "* Within a single deck its ARI may sit a little **below** the raw block (SS 5b) -- it deliberately "
         "throws away the deck-driven magnitude that helps within-deck -- but the fingerprint view "
@@ -869,7 +869,8 @@ for s in STYLE_ORDER:
     ax[1].plot(xs, ari_km_ps[s], "o-", color=STYLE_COLORS[s], label=f"{s} (ARI)", alpha=.85)
 ax[1].plot(xs, ari_km, "k--", lw=2, label="overall ARI")
 ax[1].axhline(0.9, color="green", ls=":", lw=1); ax[1].axhline(0, color="gray", ls=":", lw=1, label="chance (ARI 0)")
-ax[1].set_xticks(list(xs)); ax[1].set_xticklabels(Ns, rotation=45); ax[1].set_ylim(-0.03, 1.02)
+ax[1].set_xticks(list(xs)); ax[1].set_xticklabels(Ns, rotation=45)
+ax[1].set_ylim(min(0, min(min(v) for v in ari_km_ps.values())) - 0.03, 1.02)  # one style can go below 0
 ax[1].set_xlabel("games pooled per fingerprint (N)"); ax[1].set_ylabel("ARI")
 ax[1].set_title("Unsupervised (KMeans): ARI vs N (+ per-style one-vs-rest ARI, Hungarian-matched)"); ax[1].legend(fontsize=8)
 fig.suptitle(f"Reviewer #2 - ARI as N increases, LDA & KMeans ({len(FEATURES)} {BLOCK_LABEL})", fontsize=13)
@@ -950,7 +951,7 @@ MD_CROSS = (
     "Hungarian-matched to styles **on the training decks** before recall is measured.\n\n"
     "The **gap between the within-deck curve and the two transfer curves is the deck leakage**, and "
     "how fast the transfer curves climb says how many unseen-deck games a fingerprint needs. This "
-    "is where the three blocks should part ways: the raw block is expected to fall toward chance "
+    "is where the three blocks should part ways: the raw block is expected to drop furthest below its within-deck curve "
     "across decks at low N, the choice block to hold up better."
 )
 
