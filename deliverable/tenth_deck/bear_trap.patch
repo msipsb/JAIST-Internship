@@ -1,0 +1,54 @@
+--- a/SabberStoneCore/src/Triggers/Trigger.cs
++++ b/SabberStoneCore/src/Triggers/Trigger.cs
+@@ -193,7 +193,8 @@
+ 							((Minion)((Enchantment)source).Target).AfterAttackTrigger += instance._processHandler;
+ 							break;
+ 						default:
+-							throw new NotImplementedException();
++							source.Game.TriggerManager.AfterAttackTrigger += instance._processHandler;
++							break;
+ 					}
+ 					break;
+ 				case TriggerType.DEATH:
+@@ -385,7 +386,8 @@
+ 							((Minion)((Enchantment)_owner).Target).AfterAttackTrigger -= _processHandler;
+ 							break;
+ 						default:
+-							throw new NotImplementedException();
++							Game.TriggerManager.AfterAttackTrigger -= _processHandler;
++							break;
+ 					}
+ 					break;
+ 				case TriggerType.DEATH:
+--- a/SabberStoneCore/src/Model/TriggerManager.cs
++++ b/SabberStoneCore/src/Model/TriggerManager.cs
+@@ -32,6 +32,7 @@
+ 	    public event TriggerHandler AfterSummonTrigger;
+ 
+ 	    public event TriggerHandler AttackTrigger;
++	    public event TriggerHandler AfterAttackTrigger;
+ 
+ 	    public event TriggerHandler DeathTrigger;
+ 
+@@ -117,6 +118,11 @@
+ 		    AttackTrigger?.Invoke(sender);
+ 	    }
+ 
++	    internal void OnAfterAttackTrigger(IEntity sender)
++	    {
++		    AfterAttackTrigger?.Invoke(sender);
++	    }
++
+ 	    internal void OnDeathTrigger(IEntity sender)
+ 	    {
+ 			DeathTrigger?.Invoke(sender);
+--- a/SabberStoneCore/src/Actions/Attack.cs
++++ b/SabberStoneCore/src/Actions/Attack.cs
+@@ -69,6 +69,7 @@
+ 
+ 				g.TaskQueue.StartEvent();
+ 				source.OnAfterAttackTrigger();
++				g.TriggerManager.OnAfterAttackTrigger(source);
+ 				g.ProcessTasks();
+ 				g.TaskQueue.EndEvent();
+ 
