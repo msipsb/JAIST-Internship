@@ -327,9 +327,13 @@ runs it.
   to avoid correlated duplicate rows.
 * **`log_power` games are new games.** They were re-simulated, not converted —
   they do **not** correspond to `log_v2` games; never join the two by index.
-* **~0.8% of games raise** on a card SabberStone has not implemented. They are
-  recorded as `ERROR` rows in `summary.csv` and skipped, which is why the counts
-  are 40,492 / 40,497 rather than 40,500.
+* **~0.8% of tries crash inside SabberStone** (`log_v2`: 320 of 40,812,
+  `log_power`: 281 of 40,778). Each crash is an `ERROR` row in `summary.csv`, and
+  the game is played again, with a new seed, the next time the batch is run. The
+  counts are 40,492 / 40,497 rather than 40,500 because a few games never
+  finished. The error messages of these runs are not in the repo. When the same
+  decks were played again for `tenth_deck/`, 18 of 23 crashes came from a bug in
+  placing minions.
 * **`deck_family` is a judgement call.** Edit `DECK_FAMILY` in `v2_features.py`
   to regroup. MurlocDruid (mean cost 2.80) is grouped as aggro but curves closest
   to midrange.

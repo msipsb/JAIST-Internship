@@ -1,0 +1,46 @@
+                                    global d  global z  nothing d  nothing z  global-nothing d  global-nothing z
+ch_face_pref                           0.017     0.739      0.011      0.469             0.006             0.226
+ch_attack_engage                      -0.027    -1.008     -0.025     -0.940            -0.002            -0.057
+ch_heropower_pref                     -0.007    -0.380     -0.005     -0.276            -0.002            -0.087
+ch_play_pref                           0.019     0.707      0.038      1.425            -0.019            -0.601
+ch_pass_with_play                     -0.015    -0.566     -0.011     -0.419            -0.004            -0.123
+ch_minion_play_pref                   -0.007    -0.346     -0.005     -0.244            -0.002            -0.086
+ch_hp_over_play                       -0.018    -0.973     -0.009     -0.499            -0.009            -0.397
+ch_hero_attack_face_pref               0.104     0.000      0.074      0.000             0.026             0.000
+ch_cost_pct                            0.002     0.083      0.006      0.201            -0.003            -0.099
+ch_max_cost_pref                       0.001     0.021      0.008      0.304            -0.008            -0.237
+ch_mana_commit                        -0.011    -0.417      0.009      0.358            -0.020            -0.648
+ch_target_atk_pct                     -0.013    -0.416     -0.000     -0.010            -0.011            -0.294
+ch_target_hp_pct                      -0.081    -2.531     -0.044     -1.367            -0.036            -0.909
+ch_n_options                           0.009     0.357     -0.011     -0.412             0.020             0.643
+ch_face_dilemma_rate                  -0.013    -0.502     -0.031     -1.207             0.018             0.590
+raw_n_turns                           -0.034    -1.491     -0.075     -3.286             0.041             1.503
+raw_n_decisions                       -0.033    -1.412     -0.060     -2.566             0.027             0.965
+raw_face_dmg_per_turn                  0.008     0.373     -0.015     -0.677             0.024             0.879
+raw_own_turn_dmg_taken_per_turn       -0.046    -1.769     -0.056     -2.148             0.010             0.317
+raw_own_turn_heal_per_turn               NaN       NaN        NaN        NaN               NaN               NaN
+raw_face_attack_ratio                  0.060     2.398      0.050      1.999             0.010             0.333
+raw_attacks_per_turn                  -0.011    -0.467     -0.010     -0.399            -0.002            -0.057
+raw_cards_per_turn                    -0.014    -0.559     -0.002     -0.087            -0.012            -0.394
+raw_avg_card_cost                     -0.027    -1.017     -0.036     -1.353             0.009             0.281
+raw_max_card_cost                     -0.032    -1.320     -0.045     -1.841             0.013             0.435
+raw_minion_frac                        0.004     0.134      0.008      0.315            -0.005            -0.151
+raw_mana_spent                        -0.044    -1.964     -0.072     -3.233             0.028             1.062
+raw_mana_spent_per_turn               -0.037    -1.614     -0.038     -1.641             0.001             0.023
+raw_mana_floated_per_turn             -0.006    -0.261     -0.034     -1.423             0.028             0.972
+raw_hero_power_per_turn               -0.011    -0.516     -0.020     -0.921             0.009             0.338
+raw_board_size_mean                   -0.000    -0.020     -0.004     -0.167             0.004             0.124
+raw_opp_minions_killed_per_turn       -0.027    -1.272     -0.017     -0.809            -0.010            -0.388
+raw_own_turn_minions_lost_per_turn    -0.021    -0.811     -0.006     -0.227            -0.015            -0.489
+raw_first_minion_turn                 -0.017    -0.677     -0.017     -0.676             0.000             0.000
+raw_deck_count_end                     0.030     1.335      0.070      3.107            -0.040            -1.482
+won                                    0.002     0.091     -0.046     -1.822             0.048             1.601
+n_turns_total                         -0.034    -1.503     -0.068     -3.030             0.035             1.278
+global z            1.135422
+nothing z           2.187496
+global-nothing z    0.454723
+dtype: float64
+global 1800 0.38666666666666666 old 0.38555555555555554
+nothing 1800 0.36333333333333334 old 0.38555555555555554
+AUC global vs nothing 0.5160342592592593
+old position (0 nothing, 1 global) 1.4309279044971785 +- 0.563923365348184

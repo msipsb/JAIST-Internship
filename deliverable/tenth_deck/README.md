@@ -10,6 +10,7 @@ opponents, and the finished method is tested on it without any change. The plan 
 | `run_games.py` | plays the games: several at a time, fixed seeds, can be stopped and started again |
 | `analyze.py` | features, engine check, tests T1 to T3. `python analyze.py standin` repeats the stored scores of an old deck |
 | `bear_trap.patch` | the only change to SabberStone |
+| `bear-trap-comparison/` | why the card was made to work: features of 1,800 Hunter games for each of the two versions, `compare.py`, and its output |
 | `results.md` | the result in short, with limits |
 | `results/` | the scores and the table of features; `summary.md` has all tables |
 
@@ -38,5 +39,7 @@ Setup on Linux (.NET SDK 8, Python 3.11 or newer with `pythonnet`; `analyze.py` 
 
     python analyze.py extra results/tenth_games.csv.gz
     python analyze.py summary
+
+    python bear-trap-comparison/compare.py ../log_v2_analysis/out/features.csv
 
 On 4 cores the 4,050 check games took 21 minutes and the 4,500 new games 43 minutes. The raw logs (2 GB) are not in this repo.
