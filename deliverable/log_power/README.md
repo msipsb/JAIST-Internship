@@ -87,8 +87,9 @@ SabberStone game object.
   40 games/arm, mean turns 14.68 (off) vs 14.57 (on), Mann-Whitney p=0.96. It
   only appends to `PowerHistory` inside tag setters and never touches the RNG,
   and `Game.Clone()` defaults to `history=false` so the AI search is unaffected.
-* **~0.8% of games raise** on a card SabberStone has not implemented; they are
-  recorded as `ERROR` rows in `summary.csv` and skipped.
+* **~0.7% of tries crash inside SabberStone** (281 of 40,778). Each crash is an
+  `ERROR` row in `summary.csv`, and the game is played again, with a new seed, the
+  next time the batch is run. 3 of the 40,500 games never finished.
 * **`SubOption` is always -1** and `EffectIndex` comes from the engine's block
   index; the client uses these for multi-option cards, and SabberStone does not
   track them the same way.
